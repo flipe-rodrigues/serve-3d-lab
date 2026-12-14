@@ -269,7 +269,7 @@ td small{color:var(--muted);font-size:11px}
     <div class="head"><h2>Session replay</h2><p>Drag to rotate, scroll to zoom, right-drag to pan. Videos follow the same clock.</p></div>
     <div class="row2">
       <div class="stage" id="stage1"><div id="loading">Loading reconstruction…</div>
-        <div class="legend"><span><i style="background:#ededed"></i>body</span><span><i style="background:var(--lime)"></i>hitting arm</span><span><i style="background:var(--rack)"></i>racket</span><span><i style="background:var(--ball)"></i>ball</span></div>
+        <div class="legend"><span><i style="background:#ededed"></i>body</span><span><i style="background:var(--sky)"></i>hitting arm</span><span><i style="background:var(--rack)"></i>racket</span><span><i style="background:var(--ball)"></i>ball</span></div>
         <div class="hint">drag rotate · scroll zoom · right-drag pan</div></div>
       <div class="vids">
         <div class="vid"><video id="v91" src="cam91.mp4" muted playsinline preload="auto"></video><span class="tag">Camera 1 · right net post</span></div>
@@ -478,7 +478,7 @@ function initViewer(){
   cam1=new THREE.PerspectiveCamera(45,1,0.05,200);cam1.up.set(0,0,1);cam1.position.set(9.5,-4.5,3.0);
   ctl1=new THREE.OrbitControls(cam1,r1.domElement);ctl1.target.set(5,0.5,1.3);ctl1.enableDamping=true;
   const sg=new THREE.BufferGeometry(),cols=[];sg.setAttribute('position',new THREE.BufferAttribute(new Float32Array(EDGES.length*6),3));
-  EDGES.forEach(([a,b])=>{const c=HIT.has(a)&&HIT.has(b)?[0.847,0.941,0.169]:[0.91,0.93,0.96];cols.push(...c,...c)});sg.setAttribute('color',new THREE.Float32BufferAttribute(cols,3));
+  EDGES.forEach(([a,b])=>{const c=HIT.has(a)&&HIT.has(b)?[0.53,0.67,0.97]:[0.91,0.93,0.96];cols.push(...c,...c)});sg.setAttribute('color',new THREE.Float32BufferAttribute(cols,3));
   skel1=new THREE.LineSegments(sg,new THREE.LineBasicMaterial({vertexColors:true}));skel1.frustumCulled=false;s1.add(skel1);
   racket1=racketObj(RACKC);s1.add(racket1);
   ball1=new THREE.Mesh(new THREE.SphereGeometry(.05,16,12),new THREE.MeshBasicMaterial({color:BALLC}));s1.add(ball1);
@@ -486,7 +486,7 @@ function initViewer(){
   {const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(OTN*6),3));g.setAttribute('color',new THREE.BufferAttribute(new Float32Array(OTN*6),3));
    othTrail=new THREE.LineSegments(g,new THREE.LineBasicMaterial({vertexColors:true}));othTrail.frustumCulled=false;othTrail.geometry.setDrawRange(0,0);s1.add(othTrail)}
   paths1={head:pathLine(headC,T,0,1),wr:pathLine(i=>P(body,i*17+10),T,0,1),};[paths1.ball,paths1.ballx]=ballPair(i=>P(ball,i),i=>XT[i]===1,T,0,1);
-  paths1.head.material.uniforms.col.value.set(RACKC);paths1.wr.material.uniforms.col.value.set(BALLC);paths1.ball.material.uniforms.col.value.set(BALLC);
+  paths1.head.material.uniforms.col.value.set(RACKC);paths1.wr.material.uniforms.col.value.set(0x86aaf7);paths1.ball.material.uniforms.col.value.set(BALLC);
   Object.values(paths1).forEach(l=>s1.add(l));
   buildMarks();buildLand1();buildSpeed1();
   const ro1=new ResizeObserver(()=>size(r1,cam1,el));ro1.observe(el);size(r1,cam1,el)}
@@ -1036,7 +1036,7 @@ function wtBody(init){const mo=WD.moments[WT.mo];
   if(init){$('wtCtl').innerHTML=moChips()+`<div class="row"><span>Joint</span><div class="seg" id="wtJ">${Object.entries(JNAME).map(([j,n])=>`<button data-v="${j}" aria-pressed="${+j===WT.joint}">${n}</button>`).join('')}</div></div><div class="row"><span>Show</span><label><input type="checkbox" id="wtKp" ${WT.kp?'checked':''}> Detector points</label><label><input type="checkbox" id="wtFit" ${WT.fit?'checked':''}> Fitted 3D skeleton</label></div>`;
     bindSeg('wtMo',v=>{WT.mo=+v;wtBody(true)});bindSeg('wtJ',v=>{WT.joint=+v;wtBody(true)});$('wtKp').onchange=e=>{WT.kp=e.target.checked;wtBody(false)};$('wtFit').onchange=e=>{WT.fit=e.target.checked;wtBody(false)}}
   const ov=id=>{const c=mo.cams[id],u=wtU(id,true);let o='';
-    if(WT.fit){const p=c.body.map(X=>proj(id,X));o+=EDGES.filter(([a,b])=>a<17&&b<17&&p[a]&&p[b]).map(([a,b])=>`<line x1="${p[a][0]}" y1="${p[a][1]}" x2="${p[b][0]}" y2="${p[b][1]}" stroke="${HIT.has(a)&&HIT.has(b)?'#d8f02b':'#f4f4f4'}" stroke-width="${2.4*u}" stroke-linecap="round"/>`).join('')}
+    if(WT.fit){const p=c.body.map(X=>proj(id,X));o+=EDGES.filter(([a,b])=>a<17&&b<17&&p[a]&&p[b]).map(([a,b])=>`<line x1="${p[a][0]}" y1="${p[a][1]}" x2="${p[b][0]}" y2="${p[b][1]}" stroke="${HIT.has(a)&&HIT.has(b)?'#86aaf7':'#f4f4f4'}" stroke-width="${2.4*u}" stroke-linecap="round"/>`).join('')}
     if(WT.kp)o+=c.kp.map(([x,y,s])=>s>0.5?`<circle cx="${x}" cy="${y}" r="${3.4*u}" fill="#d8f02b" stroke="#181818" stroke-width="${u}"/>`:`<circle cx="${x}" cy="${y}" r="${3.4*u}" fill="none" stroke="#d8f02b" stroke-width="${1.4*u}"/>`).join('');
     const k=c.kp[WT.joint];o+=`<circle cx="${k[0]}" cy="${k[1]}" r="${9*u}" fill="none" stroke="#f2a07b" stroke-width="${2.2*u}"/>`;return o};
   if(!$('wtRay'))$('wtFig').innerHTML=`<div class="wt-pair" id="wtPair"></div><div class="wt-plot" id="wtRay"></div><p class="wt-hint" id="wtRayH"></p>`;
@@ -1161,7 +1161,7 @@ function initCoach(){
     const cam=new THREE.PerspectiveCamera(38,1,0.05,200);cam.up.set(0,0,1);
     const ctl=new THREE.OrbitControls(cam,r.domElement);ctl.enableDamping=true;ctl.enablePan=false;ctl.enableZoom=false;   // the wheel scrolls the page here; drag turns the view
     const sg=new THREE.BufferGeometry(),scol=[];sg.setAttribute('position',new THREE.BufferAttribute(new Float32Array(EDGES.length*6),3));
-    EDGES.forEach(([a,b])=>{const c=HIT.has(a)&&HIT.has(b)?[0.847,0.941,0.169]:[0.91,0.93,0.96];scol.push(...c,...c)});sg.setAttribute('color',new THREE.Float32BufferAttribute(scol,3));
+    EDGES.forEach(([a,b])=>{const c=HIT.has(a)&&HIT.has(b)?[0.53,0.67,0.97]:[0.91,0.93,0.96];scol.push(...c,...c)});sg.setAttribute('color',new THREE.Float32BufferAttribute(scol,3));
     const skel=new THREE.LineSegments(sg,new THREE.LineBasicMaterial({vertexColors:true}));skel.frustumCulled=false;sc.add(skel);
     const racket=racketObj(RACKC);sc.add(racket);
     const ballM=new THREE.Mesh(new THREE.SphereGeometry(.045,16,12),new THREE.MeshBasicMaterial({color:BALLC}));sc.add(ballM);
