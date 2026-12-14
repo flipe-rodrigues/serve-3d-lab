@@ -14,10 +14,10 @@
 /* VOICE work: an analyst's instrument for one serving session
    IDEA a match-analysis console: deep navy panels, optic-lime for what matters
    PICTURE the live 3D reconstruction, large, both camera feeds docked beside it
-   COLOUR navy ground #111829, panels #182139, lime accent, coral and sky as working colours
+   COLOUR navy ground #181818, panels #212121, lime accent, coral and sky as working colours
    TYPE Sora display + Inter text + JetBrains Mono figures
    LAYOUT laptop: replay 2.1fr/1fr, then aligned lab 3D + averaged cameras, time-course small multiples, strings + table. phone: stacked */
-:root{color-scheme:dark;--bg:#111829;--panel:#182139;--panel2:#141c31;--line:#2a3658;--soft:#212b48;--fg:#f1f4f9;--muted:#98a3bc;--faint:#5e6a8b;--lime:#d8f02b;--limeink:#151a06;--coral:#f2a07b;--sky:#86aaf7;--ball:var(--lime);--rack:#ff9440;--view:#131a2e}
+:root{color-scheme:dark;--bg:#181818;--panel:#212121;--panel2:#1c1c1c;--line:#363636;--soft:#2b2b2b;--fg:#f4f4f4;--muted:#a3a3a3;--faint:#6a6a6a;--lime:#d8f02b;--limeink:#151a06;--coral:#f2a07b;--sky:#86aaf7;--ball:var(--lime);--rack:#ff9440;--view:#1a1a1a}
 *{box-sizing:border-box;min-width:0}
 html,body{background:var(--bg);color:var(--fg)}
 body{margin:0;font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
@@ -25,7 +25,7 @@ body{margin:0;font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
 .wrap{max-width:1440px;margin:0 auto;display:grid;gap:16px}
 h1{font:700 clamp(26px,3.2vw,40px)/1.08 Sora,Inter,sans-serif;letter-spacing:-.02em;margin:0;max-width:24ch}
 .lede{color:var(--muted);max-width:80ch;margin:8px 0 0}
-h2{font:600 13px/1.3 Sora,Inter,sans-serif;text-transform:uppercase;letter-spacing:.16em;color:#c9d1e4;margin:0}
+h2{font:600 13px/1.3 Sora,Inter,sans-serif;text-transform:uppercase;letter-spacing:.16em;color:#d1d1d1;margin:0}
 h3{font:600 11px/1.3 Inter,sans-serif;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);margin:0 0 8px}
 .card{background:var(--panel);border-radius:16px;padding:18px 20px}
 .head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px 16px;margin-bottom:12px}
@@ -42,9 +42,9 @@ h3{font:600 11px/1.3 Inter,sans-serif;text-transform:uppercase;letter-spacing:.1
 .vids{display:grid;grid-template-rows:1fr 1fr;gap:12px}
 .vid{position:relative;background:#000;border-radius:12px;overflow:hidden;aspect-ratio:4/3}
 .vid video,.vid canvas{width:100%;height:100%;object-fit:contain;display:block}
-.tag{position:absolute;left:8px;top:8px;background:rgba(13,19,34,.8);color:var(--fg);font-size:12px;padding:3px 9px;border-radius:999px}
+.tag{position:absolute;left:8px;top:8px;background:rgba(19,19,19,.8);color:var(--fg);font-size:12px;padding:3px 9px;border-radius:999px}
 .pick{position:absolute;left:10px;top:34px;bottom:30px;display:flex;flex-direction:column;gap:4px;z-index:2;overflow-y:auto;padding-right:2px}
-.pick button{min-height:0;padding:3px 9px 3px 7px;font:12px "JetBrains Mono",monospace;border-radius:8px;display:flex;align-items:center;gap:6px;background:rgba(20,28,49,.85)}
+.pick button{min-height:0;padding:3px 9px 3px 7px;font:12px "JetBrains Mono",monospace;border-radius:8px;display:flex;align-items:center;gap:6px;background:rgba(28,28,28,.85)}
 .pick button i{width:8px;height:8px;border-radius:50%;flex:none}
 .pick button[aria-pressed=true]{background:var(--lime);color:var(--limeink);border-color:var(--lime)}
 .pick button.off{opacity:.45}
@@ -85,7 +85,7 @@ label{cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-size:13
 .tl{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;margin-top:12px}
 .tl output{font:500 13px "JetBrains Mono",monospace;white-space:nowrap;min-width:6.5em;text-align:right}
 .multi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-.pop{position:absolute;left:0;top:0;pointer-events:none;white-space:nowrap;font-family:Sora,Inter,sans-serif;color:#d8f02b;text-shadow:0 0 3px #0b1220,0 0 3px #0b1220,0 2px 8px rgba(0,0,0,.6);will-change:transform,opacity;z-index:3}
+.pop{position:absolute;left:0;top:0;pointer-events:none;white-space:nowrap;font-family:Sora,Inter,sans-serif;color:#d8f02b;text-shadow:0 0 3px #121212,0 0 3px #121212,0 2px 8px rgba(0,0,0,.6);will-change:transform,opacity;z-index:3}
 .pop b{font-weight:700;font-size:44px;letter-spacing:-.02em;line-height:1}.pop span{font-weight:600;font-size:17px;margin-left:.2em}
 .kw{position:relative;padding:9px 0 11px;min-width:0}.kw input{display:block;width:100%;margin:0}
 .kw .k0{position:absolute;top:0;width:2px;height:8px;margin-left:-1px;background:var(--lime);border-radius:1px}
@@ -112,7 +112,7 @@ tbody tr{cursor:pointer}
 tbody tr:hover{background:var(--panel2)}
 tbody tr.off{opacity:.35}
 .small{font-size:12.5px;color:var(--muted);margin:8px 0 0}
-.notes{border:1px solid #3a4f86;background:var(--panel2)}
+.notes{border:1px solid #4f4f4f;background:var(--panel2)}
 .notes .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px 28px;color:var(--muted);font-size:13.5px}
 .notes p{margin:0}
 .notes b{color:var(--fg);font-weight:600}
@@ -146,7 +146,7 @@ td small{color:var(--muted);font-size:11px}
 .wt-pair figure{margin:0;position:relative;min-width:0}
 .wt-pair svg{width:100%;height:auto;display:block;border-radius:10px;background:#000;cursor:zoom-in;touch-action:pan-y}
 .wt-pair svg.zoomed{cursor:grab}.wt-pair svg.drag{cursor:grabbing}
-.wt-pair figcaption{position:absolute;left:8px;top:8px;font-size:11.5px;background:rgba(10,14,26,.72);color:var(--fg);padding:3px 8px;border-radius:999px}
+.wt-pair figcaption{position:absolute;left:8px;top:8px;font-size:11.5px;background:rgba(14,14,14,.72);color:var(--fg);padding:3px 8px;border-radius:999px}
 .wt-plot{background:var(--view);border:1px solid var(--line);border-radius:12px;min-width:0}
 .wt-plot svg{display:block;width:100%}
 .wt-txt{min-width:0}
@@ -182,10 +182,10 @@ td small{color:var(--muted);font-size:11px}
 .co-grid{display:grid;grid-template-columns:calc(var(--coh)*.8) minmax(0,1fr) minmax(230px,290px);gap:12px;height:var(--coh)}
 .co-vid{position:relative;background:#000;border-radius:12px;overflow:hidden}
 .co-vid video{width:100%;height:100%;object-fit:cover;display:block}
-.co-t{position:absolute;right:8px;bottom:8px;font:600 13px "JetBrains Mono",monospace;background:rgba(13,19,34,.8);padding:3px 9px;border-radius:999px;white-space:nowrap}
+.co-t{position:absolute;right:8px;bottom:8px;font:600 13px "JetBrains Mono",monospace;background:rgba(19,19,19,.8);padding:3px 9px;border-radius:999px;white-space:nowrap}
 .co-3d{min-height:0;height:100%}
 .co-views{position:absolute;left:8px;top:8px;right:8px;z-index:1}
-.co-views button{min-height:28px;padding:3px 10px;font-size:12px;background:rgba(20,28,49,.85)}
+.co-views button{min-height:28px;padding:3px 10px;font-size:12px;background:rgba(28,28,28,.85)}
 .co-views .sm{display:none}
 .co-nums{display:grid;grid-template-rows:repeat(6,minmax(0,1fr)) auto;gap:1px;background:var(--line);border-radius:12px;overflow:hidden}
 .co-n{background:var(--panel2);padding:7px 12px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-content:center;gap:0 10px}
@@ -269,7 +269,7 @@ td small{color:var(--muted);font-size:11px}
     <div class="head"><h2>Session replay</h2><p>Drag to rotate, scroll to zoom, right-drag to pan. Videos follow the same clock.</p></div>
     <div class="row2">
       <div class="stage" id="stage1"><div id="loading">Loading reconstruction…</div>
-        <div class="legend"><span><i style="background:#e9edf6"></i>body</span><span><i style="background:var(--sky)"></i>hitting arm</span><span><i style="background:var(--rack)"></i>racket</span><span><i style="background:var(--ball)"></i>ball</span></div>
+        <div class="legend"><span><i style="background:#ededed"></i>body</span><span><i style="background:var(--sky)"></i>hitting arm</span><span><i style="background:var(--rack)"></i>racket</span><span><i style="background:var(--ball)"></i>ball</span></div>
         <div class="hint">drag rotate · scroll zoom · right-drag pan</div></div>
       <div class="vids">
         <div class="vid"><video id="v91" src="cam91.mp4" muted playsinline preload="auto"></video><span class="tag">Camera 1 · right net post</span></div>
@@ -410,7 +410,7 @@ td small{color:var(--muted);font-size:11px}
 const CW=10.97,CL=23.77,AL=1.372,NETY=11.885,SERV=NETY-6.40,HC=0.5135,HA=0.1725,HB=0.1325;
 const CAMS=[{c:[12.36,11.85,0.86],d:[-0.63,-0.775,0.048],fr:[[-0.15,-0.888,0.435],[-0.889,-0.291,0.353],[-0.863,-0.356,-0.359],[-0.123,-0.953,-0.277]]},
   {c:[-1.02,11.55,0.78],d:[0.736,-0.673,-0.078],fr:[[0.916,-0.102,0.388],[0.156,-0.927,0.34],[0.133,-0.857,-0.499],[0.892,-0.031,-0.45]]}];  /* fr: image-corner rays (TL, TR, BR, BL) */
-const CAMC=0x8a93a8,FRUSL=4;   /* subtle grey markers; view cones drawn 4 m deep */
+const CAMC=0x939393,FRUSL=4;   /* subtle grey markers; view cones drawn 4 m deep */
 const EDGES=[[5,7],[7,9],[6,8],[8,10],[5,6],[5,11],[6,12],[11,12],[11,13],[13,15],[12,14],[14,16],[0,5],[0,6],[15,19],[19,18],[18,17],[17,15],[16,22],[22,21],[21,20],[20,16]];
 /* feet: measured (whole-body keypoints in both cameras, fitted as a rigid foot): 17 L big toe, 18 L little toe, 19 L heel,
    20-22 the same for the right foot. Drawn as an outline ankle - heel - little toe - big toe - ankle. */
@@ -420,7 +420,7 @@ const HIT=new Set([6,8,10]);
 const $=id=>document.getElementById(id);
 // yellow is reserved for the ball and orange for the racket; groups colour only the skeleton
 const BALLC=0xd8f02b,RACKC=0xff9440;
-const GPAL=['#86aaf7','#c38cff','#5fd4b0','#ff7eb6','#9be15d','#7f8cff','#4dd0e1','#e9edf6'];
+const GPAL=['#86aaf7','#c38cff','#5fd4b0','#ff7eb6','#9be15d','#7f8cff','#4dd0e1','#ededed'];
 const KINDS=[['serve','Serves'],['forehand','Forehands'],['backhand slice','Backhand slice']];
 const SPLITS={side:{lab:['Deuce','Ad'],f:s=>s.side==='deuce'?0:1},net:{lab:null,f:s=>netHalf(s)},speed:{lab:null,f:s=>speedHalf(s)}};
 const WIN=[-900,300];   // ms from contact: one window shared by every time-course chart, marked under the swing slider
@@ -436,24 +436,24 @@ const V=a=>new THREE.Vector3(...a);
 function makeRenderer(el){const r=new THREE.WebGLRenderer({antialias:true});r.setPixelRatio(Math.min(devicePixelRatio,2));el.appendChild(r.domElement);return r}
 function court(scene,full){
   const g=new THREE.Group(),yE=full?CL:NETY;
-  const apron=new THREE.Mesh(new THREE.PlaneGeometry(CW+12,yE+12.5),new THREE.MeshBasicMaterial({color:0x182139}));apron.position.set(CW/2,yE/2,-0.01);g.add(apron);
-  const blue=new THREE.Mesh(new THREE.PlaneGeometry(CW,yE),new THREE.MeshBasicMaterial({color:0x22305a}));blue.position.set(CW/2,yE/2,-0.005);g.add(blue);
-  const lm=new THREE.MeshBasicMaterial({color:0x6d7ca3});
+  const apron=new THREE.Mesh(new THREE.PlaneGeometry(CW+12,yE+12.5),new THREE.MeshBasicMaterial({color:0x212121}));apron.position.set(CW/2,yE/2,-0.01);g.add(apron);
+  const blue=new THREE.Mesh(new THREE.PlaneGeometry(CW,yE),new THREE.MeshBasicMaterial({color:0x313131}));blue.position.set(CW/2,yE/2,-0.005);g.add(blue);
+  const lm=new THREE.MeshBasicMaterial({color:0x7c7c7c});
   const L=(a,b,w=0.05)=>{const dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy);const m=new THREE.Mesh(new THREE.PlaneGeometry(len,w),lm);m.position.set((a[0]+b[0])/2,(a[1]+b[1])/2,0.001);m.rotation.z=Math.atan2(dy,dx);g.add(m)};
   L([0,0],[CW,0]);L([0,0],[0,yE]);L([CW,0],[CW,yE]);L([AL,0],[AL,yE]);L([CW-AL,0],[CW-AL,yE]);
   L([AL,SERV],[CW-AL,SERV]);L([CW/2,SERV],[CW/2,full?CL-SERV:NETY]);L([CW/2,0],[CW/2,0.15]);
   if(full){L([0,CL],[CW,CL]);L([AL,CL-SERV],[CW-AL,CL-SERV]);L([CW/2,CL],[CW/2,CL-.15])}
-  const net=new THREE.Mesh(new THREE.PlaneGeometry(CW+1.83,1),new THREE.MeshBasicMaterial({color:0x0b0f1a,transparent:true,opacity:.5,side:THREE.DoubleSide}));
+  const net=new THREE.Mesh(new THREE.PlaneGeometry(CW+1.83,1),new THREE.MeshBasicMaterial({color:0x0f0f0f,transparent:true,opacity:.5,side:THREE.DoubleSide}));
   net.rotation.x=Math.PI/2;net.position.set(CW/2,NETY,0.5);net.scale.y=0.95;g.add(net);
-  g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([V([-0.914,NETY,1.07]),V([CW/2,NETY,0.914]),V([CW+0.914,NETY,1.07])]),new THREE.LineBasicMaterial({color:0xa4afca})));
-  for(const x of [-0.914,CW+0.914]){const p=new THREE.Mesh(new THREE.CylinderGeometry(.04,.04,1.07,10),new THREE.MeshBasicMaterial({color:0xa4afca}));p.rotation.x=Math.PI/2;p.position.set(x,NETY,.535);g.add(p)}
+  g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([V([-0.914,NETY,1.07]),V([CW/2,NETY,0.914]),V([CW+0.914,NETY,1.07])]),new THREE.LineBasicMaterial({color:0xafafaf})));
+  for(const x of [-0.914,CW+0.914]){const p=new THREE.Mesh(new THREE.CylinderGeometry(.04,.04,1.07,10),new THREE.MeshBasicMaterial({color:0xafafaf}));p.rotation.x=Math.PI/2;p.position.set(x,NETY,.535);g.add(p)}
   scene.add(g);return g}
 function camMarkers(scene){const g=new THREE.Group(),fg=new THREE.Group();fg.name='frus';
   for(const c of CAMS){const m=new THREE.Mesh(new THREE.ConeGeometry(.16,.36,4),new THREE.MeshBasicMaterial({color:CAMC,transparent:true,opacity:.75}));m.position.set(...c.c);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,-1,0),V(c.d).normalize());g.add(m);
     const o=V(c.c),q=c.fr.map(d=>V(d).multiplyScalar(FRUSL).add(o)),pts=[];for(let k=0;k<4;k++){pts.push(o,q[k],q[k],q[(k+1)%4])}
     fg.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:CAMC,transparent:true,opacity:.45})))}
   fg.visible=!!($('tFrus')&&$('tFrus').checked);g.add(fg);scene.add(g);return g}
-function lights(scene){scene.add(new THREE.HemisphereLight(0xffffff,0x334466,1.0));const d=new THREE.DirectionalLight(0xffffff,.6);d.position.set(5,-5,10);scene.add(d)}
+function lights(scene){scene.add(new THREE.HemisphereLight(0xffffff,0x434343,1.0));const d=new THREE.DirectionalLight(0xffffff,.6);d.position.set(5,-5,10);scene.add(d)}
 const UP=new THREE.Vector3(0,1,0),tmpV=new THREE.Vector3();
 function placeBone(m,a,b){if(!ok(a)||!ok(b)){m.visible=false;return}m.visible=true;const A=V(a);tmpV.subVectors(V(b),A);const len=tmpV.length();m.position.copy(A).addScaledVector(tmpV,.5);m.quaternion.setFromUnitVectors(UP,tmpV.normalize());m.scale.set(1,len,1)}
 function racketObj(color){const g=new THREE.Group(),pts=[];for(let i=0;i<=48;i++){const a=i/48*Math.PI*2;pts.push(new THREE.Vector3(Math.cos(a)*HB,Math.sin(a)*HA,0))}
@@ -474,7 +474,7 @@ let r1,s1,cam1,ctl1,skel1,racket1,ball1,paths1,frame=0,fpos=0,playing=false,last
 function setSess(){ball=$('tSess').checked?ballAll:ballStroke;if(!paths1)return;s1.remove(paths1.ball,paths1.ballx);[paths1.ball,paths1.ballx]=ballPair(i=>P(ball,i),i=>XT[i]===1,T,0,1);s1.add(paths1.ball,paths1.ballx);draw1(frame)}
 const v91=$('v91'),v93=$('v93');
 function initViewer(){
-  const el=$('stage1');r1=makeRenderer(el);s1=new THREE.Scene();s1.background=new THREE.Color(0x131a2e);lights(s1);court(s1,true);s1.userData.cams=camMarkers(s1);
+  const el=$('stage1');r1=makeRenderer(el);s1=new THREE.Scene();s1.background=new THREE.Color(0x1a1a1a);lights(s1);court(s1,true);s1.userData.cams=camMarkers(s1);
   cam1=new THREE.PerspectiveCamera(45,1,0.05,200);cam1.up.set(0,0,1);cam1.position.set(9.5,-4.5,3.0);
   ctl1=new THREE.OrbitControls(cam1,r1.domElement);ctl1.target.set(5,0.5,1.3);ctl1.enableDamping=true;
   const sg=new THREE.BufferGeometry(),cols=[];sg.setAttribute('position',new THREE.BufferAttribute(new Float32Array(EDGES.length*6),3));
@@ -615,9 +615,9 @@ function pathLine(get,n=AN,k0=AK0,st=AST){const pos=[],kt=[],SUB=4;for(let i=0;i
   const m=new THREE.ShaderMaterial({vertexShader:VS,fragmentShader:FS,transparent:true,depthWrite:false,uniforms:{col:{value:new THREE.Color(1,1,1)},uk:{value:0},tau:{value:10},past:{value:0},op:{value:.95},dash:{value:0}}});
   const l=new THREE.LineSegments(g,m);l.frustumCulled=false;return l}
 function initLab(){
-  const el=$('stage2');r2=makeRenderer(el);s2=new THREE.Scene();s2.background=new THREE.Color(0x131a2e);lights(s2);
+  const el=$('stage2');r2=makeRenderer(el);s2=new THREE.Scene();s2.background=new THREE.Color(0x1a1a1a);lights(s2);
   s2.userData.court=court(s2,true);s2.userData.cams=camMarkers(s2);
-  const grid=new THREE.GridHelper(6,12,0x3a4a72,0x212b48);grid.rotation.x=Math.PI/2;s2.add(grid);s2.userData.grid=grid;
+  const grid=new THREE.GridHelper(6,12,0x4a4a4a,0x2b2b2b);grid.rotation.x=Math.PI/2;s2.add(grid);s2.userData.grid=grid;
   /* pelvis-aligned view: an arrow on the floor pointing at the net, so the player's facing can be read */
   {const g=new THREE.Group(),col=0xd8f22e,ar=new THREE.ArrowHelper(new THREE.Vector3(0,1,0),new THREE.Vector3(0,0.9,0.01),1.5,col,0.32,0.18);g.add(ar);
    const cv=document.createElement('canvas');cv.width=256;cv.height=128;const cx=cv.getContext('2d');cx.font='600 72px system-ui,sans-serif';cx.textAlign='center';cx.textBaseline='middle';cx.fillStyle='#d8f22e';cx.fillText('net',128,64);
@@ -657,7 +657,7 @@ function speedLab(){const r=SV().map(x=>x.speed_kmh).sort((a,b)=>a-b),n=r.length
 const activeSplits=(st=state)=>st.kind==='serve'?['side','net','speed'].filter(k=>st.splits.has(k)):[];
 const groupKey=(s,st=state)=>activeSplits(st).map(k=>k+SPLITS[k].f(s)).join('');
 function groupList(st=state){let g=[{key:'',lab:[]}];for(const k of activeSplits(st)){const labs=k==='speed'?speedLab():k==='net'?netLab():SPLITS[k].lab;g=g.flatMap(x=>labs.map((l,v)=>({key:x.key+k+v,lab:[...x.lab,l]})))}
-  let c=0;return g.map(x=>{const n=serves.filter(s=>s.kind===st.kind&&groupKey(s,st)===x.key).length;return{...x,n,label:x.lab.length?x.lab.join(' · '):KINDS.find(q=>q[0]===st.kind)[1],color:n?GPAL[c++%GPAL.length]:'#5e6a8b'}})}
+  let c=0;return g.map(x=>{const n=serves.filter(s=>s.kind===st.kind&&groupKey(s,st)===x.key).length;return{...x,n,label:x.lab.length?x.lab.join(' · '):KINDS.find(q=>q[0]===st.kind)[1],color:n?GPAL[c++%GPAL.length]:'#6a6a6a'}})}
 const colorOf=i=>{const g=groupList().find(x=>x.key===groupKey(serves[i]));return g?g.color:'#ffffff'};
 const shown=()=>serves.map((s,i)=>s.kind===state.kind&&!state.off.has(groupKey(s))&&(!state.pick.size||state.pick.has(i)));
 /* stroke picker beside the aligned 3D view: click shows one stroke, shift-click adds or removes it from the pool, All resets */
@@ -704,7 +704,7 @@ function drawAvg(){const M=D.spr;if(!M)return;const on=shown(),G=shownGroups(),s
     serves.forEach((s,i)=>{const im=sheets[`${i+1}_${cam}`];if(!on[i]||groupKey(s)!==gk||!im||!im.complete||!im.naturalWidth)return;ctx.globalAlpha=1/(n+1);ctx.drawImage(im,sx,sy,M.ts,M.ts,0,0,cv.width,cv.height);n++});
     if($('tMask').checked){ctx.globalAlpha=1;serves.forEach((s,i)=>{const mm=msheets[`${i+1}_${cam}`];if(on[i]&&groupKey(s)===gk&&mm&&mm.complete&&mm.naturalWidth)ctx.drawImage(mm,sx,sy,M.ts,M.ts,0,0,cv.width,cv.height)})}
     if($('tOver').checked)serves.forEach((s,i)=>{if(on[i]&&groupKey(s)===gk)overlay(ctx,cv.width/M.ts,i,cam,kk,colorOf(i))});
-    if(k>M.k1+0.5){ctx.globalAlpha=1;ctx.fillStyle='rgba(13,19,34,.6)';ctx.fillRect(0,0,cv.width,cv.height);ctx.fillStyle='#c9d1e4';ctx.font='12px Inter,sans-serif';ctx.fillText(`camera clip ends at +${Math.round(M.k1/FPS*1000)} ms`,10,cv.height-12)}})}
+    if(k>M.k1+0.5){ctx.globalAlpha=1;ctx.fillStyle='rgba(19,19,19,.6)';ctx.fillRect(0,0,cv.width,cv.height);ctx.fillStyle='#d1d1d1';ctx.font='12px Inter,sans-serif';ctx.fillText(`camera clip ends at +${Math.round(M.k1/FPS*1000)} ms`,10,cv.height-12)}})}
 /* project a court point into camera `cam` (OpenCV pinhole + k1,k2,p1,p2), then into stroke i's sprite tile (homography) */
 function tileXY(i,cam,X){const c=D.meta.camp&&D.meta.camp[cam],Hm=D.spr.H&&D.spr.H[`${i+1}_${cam}`];if(!c||!Hm||!ok(X))return null;const R=c.R;
   const xc=R[0]*X[0]+R[1]*X[1]+R[2]*X[2]+c.t[0],yc=R[3]*X[0]+R[4]*X[1]+R[5]*X[2]+c.t[1],zc=R[6]*X[0]+R[7]*X[1]+R[8]*X[2]+c.t[2];if(zc<0.1)return null;
@@ -756,7 +756,7 @@ function strings(){const on=shown(),el=$('strings');if(!serves.some((s,i)=>on[i]
   for(let x=-11;x<=11;x+=1.6)s+=`<line x1="${x}" x2="${x}" y1="${-16.3*Math.sqrt(Math.max(0,1-(x/12.3)**2))}" y2="${16.3*Math.sqrt(Math.max(0,1-(x/12.3)**2))}" stroke="var(--soft)" stroke-width=".15"/>`;
   for(let y=-15;y<=15;y+=1.7)s+=`<line y1="${y}" y2="${y}" x1="${-12.3*Math.sqrt(Math.max(0,1-(y/16.3)**2))}" x2="${12.3*Math.sqrt(Math.max(0,1-(y/16.3)**2))}" stroke="var(--soft)" stroke-width=".15"/>`;
   s+=`<path d="M-7.6,15.9 L-1.3,29.5 L-1.3,40 M7.6,15.9 L1.3,29.5 L1.3,40" fill="none" stroke="var(--muted)" stroke-width="1.2"/><line x1="0" x2="0" y1="-1" y2="1" stroke="var(--faint)" stroke-width=".2"/><line x1="-1" x2="1" y1="0" y2="0" stroke="var(--faint)" stroke-width=".2"/>`;
-  let nn=0;serves.forEach((sv,i)=>{if(sv.kind===state.kind)nn++;if(!on[i]||!sv.strings)return;const p=sv.strings;s+=`<circle cx="${p.x}" cy="${-p.y}" r="1.25" fill="${colorOf(i)}" stroke="#111829" stroke-width=".3"/><text x="${p.x+1.7}" y="${-p.y+.9}" style="font-size:2.4px;fill:var(--fg)">${nn}</text>`});
+  let nn=0;serves.forEach((sv,i)=>{if(sv.kind===state.kind)nn++;if(!on[i]||!sv.strings)return;const p=sv.strings;s+=`<circle cx="${p.x}" cy="${-p.y}" r="1.25" fill="${colorOf(i)}" stroke="#181818" stroke-width=".3"/><text x="${p.x+1.7}" y="${-p.y+.9}" style="font-size:2.4px;fill:var(--fg)">${nn}</text>`});
   s+=`<text x="-23" y="-19" style="font-size:2.3px">tip ↑</text><text x="-23" y="40" style="font-size:2.3px">handle</text></svg>`;el.innerHTML=s}
 
 /* ---------- footwork: top view of both feet through the stroke, and per-stroke measures (footwork.py) ---------- */
@@ -841,7 +841,7 @@ function bounceCall(s){if(!s.land)return null;const[x,y]=s.land,r=0.0335;if(s.cl
   if(tape)p.push('net tape');const t=p.filter(q=>q!=='net tape').length?p.join(', '):(tape?'in, net tape':'in');
   return{inn:!p.filter(q=>q!=='net tape').length,close:close||tape,t:(close||tape)?`close (${t})`:t}}
 const LS={kind:'serve',splits:new Set(['side']),off:new Set()};
-function lGroups(){if(LS.kind==='all'){let c=0;return KINDS.map(([kk,l])=>{const n=serves.filter(s=>s.kind===kk).length;return{key:kk,label:l,n,color:n?GPAL[c++%GPAL.length]:'#5e6a8b'}})}return groupList(LS)}
+function lGroups(){if(LS.kind==='all'){let c=0;return KINDS.map(([kk,l])=>{const n=serves.filter(s=>s.kind===kk).length;return{key:kk,label:l,n,color:n?GPAL[c++%GPAL.length]:'#6a6a6a'}})}return groupList(LS)}
 const lKey=s=>LS.kind==='all'?s.kind:groupKey(s,LS);
 function lFilters(){const ser=LS.kind==='serve';$('lSplitBox').style.opacity=ser?1:.4;
   $('lKind').innerHTML=[['all','All strokes'],...KINDS].map(([kk,l])=>`<button data-v="${kk}" aria-pressed="${LS.kind===kk}">${l} (${kk==='all'?serves.length:serves.filter(s=>s.kind===kk).length})</button>`).join('');
@@ -857,11 +857,11 @@ function landDraw(){const el=$('landFig');if(!el||!layers.length)return;const W=
   const G=lGroups(),GC={};G.forEach(g=>GC[g.key]=g);
   const num={},cnt={};serves.forEach((s,i)=>{cnt[s.kind]=(cnt[s.kind]||0)+1;num[i]=cnt[s.kind]});
   const S=serves.map((s,i)=>({s,i,g:GC[lKey(s)]})).filter(o=>(LS.kind==='all'||o.s.kind===LS.kind)&&o.g&&!LS.off.has(o.g.key));
-  const ln=(x1,y1,x2,y2,w=1.2,c='rgba(233,237,246,.7)')=>`<line x1="${sx(y1)}" y1="${sy(x1)}" x2="${sx(y2)}" y2="${sy(x2)}" stroke="${c}" stroke-width="${w}"/>`;
-  let o=`<rect x="${sx(0)}" y="${sy(0)}" width="${(23.77*sc).toFixed(1)}" height="${(10.97*sc).toFixed(1)}" fill="#1b3350"/>`;
-  if(S.some(q=>q.s.kind==='serve')){for(const[x0,x1,side]of[[1.37,5.485,'deuce'],[5.485,9.6,'ad']])if(S.some(q=>q.s.kind==='serve'&&q.s.side===side))o+=`<rect x="${sx(11.885)}" y="${sy(x0)}" width="${(6.4*sc).toFixed(1)}" height="${((x1-x0)*sc).toFixed(1)}" fill="#24456a"/>`}
+  const ln=(x1,y1,x2,y2,w=1.2,c='rgba(237,237,237,.7)')=>`<line x1="${sx(y1)}" y1="${sy(x1)}" x2="${sx(y2)}" y2="${sy(x2)}" stroke="${c}" stroke-width="${w}"/>`;
+  let o=`<rect x="${sx(0)}" y="${sy(0)}" width="${(23.77*sc).toFixed(1)}" height="${(10.97*sc).toFixed(1)}" fill="#2f2f2f"/>`;
+  if(S.some(q=>q.s.kind==='serve')){for(const[x0,x1,side]of[[1.37,5.485,'deuce'],[5.485,9.6,'ad']])if(S.some(q=>q.s.kind==='serve'&&q.s.side===side))o+=`<rect x="${sx(11.885)}" y="${sy(x0)}" width="${(6.4*sc).toFixed(1)}" height="${((x1-x0)*sc).toFixed(1)}" fill="#3f3f3f"/>`}
   o+=ln(0,0,10.97,0)+ln(0,23.77,10.97,23.77)+ln(0,0,0,23.77)+ln(10.97,0,10.97,23.77)+ln(1.37,0,1.37,23.77)+ln(9.6,0,9.6,23.77)+ln(1.37,5.485,9.6,5.485)+ln(1.37,18.285,9.6,18.285)+ln(5.485,5.485,5.485,18.285)+ln(5.485,0,5.485,0.3)+ln(5.485,23.47,5.485,23.77);
-  o+=ln(-0.914,11.885,11.884,11.885,3,'#e9edf6');
+  o+=ln(-0.914,11.885,11.884,11.885,3,'#ededed');
   o+=`<text x="${sx(11.885)}" y="${(+sy(-0.914)-5).toFixed(1)}" text-anchor="middle">net</text><text x="${sx(0)}" y="${(+sy(10.97)+15).toFixed(1)}">hitter's baseline</text><text x="${sx(23.77)}" y="${(+sy(10.97)+15).toFixed(1)}" text-anchor="end">far baseline · not seen by the cameras</text>`;
   const fl=$('lFlight').checked,hp=$('lHit').checked,bo=$('lBounce').checked;
   for(const q of S){const s=q.s,col=q.g.color,L=layers.find(l=>l.i===q.i);
@@ -871,7 +871,7 @@ function landDraw(){const el=$('landFig');if(!el||!layers.length)return;const W=
     if(hp&&s.hit)o+=`<circle cx="${sx(s.hit[1])}" cy="${sy(s.hit[0])}" r="3.6" fill="none" stroke="${col}" stroke-width="1.6"/>`}
   if(bo)for(const q of S){const s=q.s,col=q.g.color;if(!s.land)continue;
     if(s.land_cov)o+=covEll(s.land_cov,s.land[0],s.land[1],sx,sy,sc,`fill="${col}" fill-opacity=".16" stroke="none"`);
-    o+=`<circle cx="${sx(s.land[1])}" cy="${sy(s.land[0])}" r="4.6" fill="${col}" stroke="#111829" stroke-width="1.2"/><text x="${(+sx(s.land[1])+7).toFixed(1)}" y="${(+sy(s.land[0])-6).toFixed(1)}" style="fill:#c9d1e4;font-size:10px">${num[q.i]}</text>`}
+    o+=`<circle cx="${sx(s.land[1])}" cy="${sy(s.land[0])}" r="4.6" fill="${col}" stroke="#181818" stroke-width="1.2"/><text x="${(+sx(s.land[1])+7).toFixed(1)}" y="${(+sy(s.land[0])-6).toFixed(1)}" style="fill:#d1d1d1;font-size:10px">${num[q.i]}</text>`}
   const st=[];
   for(const g of G){const B=S.filter(q=>q.g.key===g.key);if(!B.length)continue;const L_=B.filter(q=>q.s.land).map(q=>q.s),n=L_.length;
     const mx=n?L_.reduce((a,s)=>a+s.land[0],0)/n:0,my=n?L_.reduce((a,s)=>a+s.land[1],0)/n:0;
@@ -888,7 +888,7 @@ function landDraw(){const el=$('landFig');if(!el||!layers.length)return;const W=
     st.push(`<div class="gr"><div class="gt"><span class="sw" style="background:${g.color}"></span>${esc(g.label)} (${B.length})</div><dl>${dd.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl></div>`)}
   el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Top view of the court: hit points, flights and first bounces of the strokes shown">${o}</svg>`;
   $('landStats').innerHTML=st.join('')||'<p class="small">No strokes shown.</p>';
-  $('lKey').innerHTML=`<span><svg width="26" height="8"><line x1="1" y1="4" x2="25" y2="4" stroke="#c9d1e4" stroke-width="1.7"/></svg>tracked</span><span><svg width="26" height="8"><line x1="1" y1="4" x2="25" y2="4" stroke="#c9d1e4" stroke-width="1.4" stroke-dasharray="5 4"/></svg>extrapolated</span><span><svg width="10" height="10"><circle cx="5" cy="5" r="3.6" fill="none" stroke="#c9d1e4" stroke-width="1.5"/></svg>hit point</span><span><svg width="12" height="10"><circle cx="6" cy="5" r="4.2" fill="#c9d1e4"/></svg>first bounce (shading: 1 SD, fit plus tested error)</span><span><svg width="22" height="10"><ellipse cx="11" cy="5" rx="9.5" ry="4" fill="none" stroke="#c9d1e4" stroke-dasharray="2 3"/></svg>group spread, 1 SD</span>`}
+  $('lKey').innerHTML=`<span><svg width="26" height="8"><line x1="1" y1="4" x2="25" y2="4" stroke="#d1d1d1" stroke-width="1.7"/></svg>tracked</span><span><svg width="26" height="8"><line x1="1" y1="4" x2="25" y2="4" stroke="#d1d1d1" stroke-width="1.4" stroke-dasharray="5 4"/></svg>extrapolated</span><span><svg width="10" height="10"><circle cx="5" cy="5" r="3.6" fill="none" stroke="#d1d1d1" stroke-width="1.5"/></svg>hit point</span><span><svg width="12" height="10"><circle cx="6" cy="5" r="4.2" fill="#d1d1d1"/></svg>first bounce (shading: 1 SD, fit plus tested error)</span><span><svg width="22" height="10"><ellipse cx="11" cy="5" rx="9.5" ry="4" fill="none" stroke="#d1d1d1" stroke-dasharray="2 3"/></svg>group spread, 1 SD</span>`}
 
 /* ---------- walkthrough: from pixels to 3D ---------- */
 const WT={zoom:{},img:.5,step:0,mo:2,joint:10,lens:1,flip:false,si:12,fps:30,top:0,side:0,spd:0,kp:true,fit:true,mask:1,model:1,_fit:true};
@@ -999,8 +999,8 @@ function wtCal(init){if(init){$('wtCtl').innerHTML=moChips()+`<div class="row"><
   if(!$('wtTop'))$('wtFig').innerHTML=`<div class="wt-pair" id="wtPair"></div><div class="wt-plot" id="wtTop"></div><p class="wt-hint">Top view: where the calibration puts each camera, and the left and right edges of what it sees.</p>`;
   $('wtPair').innerHTML=still('91',ov('91'))+still('93',ov('93'));
   const el=$('wtTop'),F=topFrame(el,[-3,CL+1],[-2.5,CW+2.5],260),X=F.X,Y=F.Y;
-  let o=`<rect x="${X([0,0])}" y="${Y([0,0])}" width="${CL*F.sc}" height="${CW*F.sc}" fill="#22305a"/>`;
-  o+=COURT3.map(([a,b])=>`<line x1="${X(a)}" y1="${Y(a)}" x2="${X(b)}" y2="${Y(b)}" stroke="#6d7ca3" stroke-width="1"/>`).join('')+`<line x1="${X([-0.9,NETY])}" y1="${Y([-0.9,NETY])}" x2="${X([CW+0.9,NETY])}" y2="${Y([CW+0.9,NETY])}" stroke="#a4afca" stroke-width="2"/>`;
+  let o=`<rect x="${X([0,0])}" y="${Y([0,0])}" width="${CL*F.sc}" height="${CW*F.sc}" fill="#313131"/>`;
+  o+=COURT3.map(([a,b])=>`<line x1="${X(a)}" y1="${Y(a)}" x2="${X(b)}" y2="${Y(b)}" stroke="#7c7c7c" stroke-width="1"/>`).join('')+`<line x1="${X([-0.9,NETY])}" y1="${Y([-0.9,NETY])}" x2="${X([CW+0.9,NETY])}" y2="${Y([CW+0.9,NETY])}" stroke="#afafaf" stroke-width="2"/>`;
   for(const id of ['91','93']){const C=CAMP[id].C;for(const u of [0,1440]){const d=unproj(id,u,540),L=14,E=[C[0]+d[0]*L,C[1]+d[1]*L];o+=`<line x1="${X(C)}" y1="${Y(C)}" x2="${X(E)}" y2="${Y(E)}" stroke="#f2a07b" stroke-width="1.3" stroke-dasharray="5 4"/>`}
     o+=`<circle cx="${X(C)}" cy="${Y(C)}" r="5" fill="#f2a07b"/><text x="${X(C)+8}" y="${Y(C)+(C[0]>5?16:-8)}" style="fill:var(--fg)">${camName(id)}</text>`}
   const pl=WD.moments[WT.mo].cams['91'].body[11];if(pl)o+=`<circle cx="${X(pl)}" cy="${Y(pl)}" r="5" fill="#86aaf7"/><text x="${X(pl)+8}" y="${Y(pl)+4}">player</text>`;
@@ -1028,7 +1028,7 @@ function wtClock(init){const tz=WT._toss||(WT._toss=wtToss());
   let o='';for(let s=0;s<=tmax+1e-9;s+=0.25)o+=`<line x1="${X(s)}" x2="${X(s)}" y1="${t}" y2="${H-b}" stroke="var(--line)"/><text x="${X(s)}" y="${H-b+16}" text-anchor="middle">${s.toFixed(2)} s</text>`;
   for(let z=zr[0];z<=zr[1]+1e-9;z+=0.5)o+=`<line x1="${l}" x2="${W-r}" y1="${Y(z)}" y2="${Y(z)}" stroke="var(--line)"/><text x="${l-6}" y="${Y(z)+4}" text-anchor="end">${z.toFixed(1)} m</text>`;
   let d='';for(let i=0;i<=60;i++){const x=dur*i/60;d+=(i?'L':'M')+X(x/WT.fps).toFixed(1)+' '+Y(tz.a*x*x+tz.b*x+tz.c).toFixed(1)}
-  o+=`<path d="${d}" fill="none" stroke="${good?'#d8f02b':'#f2a07b'}" stroke-width="2.5"/>`+tz.pts.map(([f,z])=>`<circle cx="${X((f-tz.f0)/WT.fps)}" cy="${Y(z)}" r="4" fill="#d8f02b" stroke="#111829"/>`).join('');
+  o+=`<path d="${d}" fill="none" stroke="${good?'#d8f02b':'#f2a07b'}" stroke-width="2.5"/>`+tz.pts.map(([f,z])=>`<circle cx="${X((f-tz.f0)/WT.fps)}" cy="${Y(z)}" r="4" fill="#d8f02b" stroke="#181818"/>`).join('');
   o+=`<text x="${W-r}" y="${t-10}" text-anchor="end" style="font:600 15px Sora,sans-serif;fill:${good?'#d8f02b':'#f2a07b'}">gravity at this rate: ${g.toFixed(2)} m/s²${good?' ✓':''}</text>`;
   el.innerHTML=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Toss height against time">${o}</svg>`}
 
@@ -1036,8 +1036,8 @@ function wtBody(init){const mo=WD.moments[WT.mo];
   if(init){$('wtCtl').innerHTML=moChips()+`<div class="row"><span>Joint</span><div class="seg" id="wtJ">${Object.entries(JNAME).map(([j,n])=>`<button data-v="${j}" aria-pressed="${+j===WT.joint}">${n}</button>`).join('')}</div></div><div class="row"><span>Show</span><label><input type="checkbox" id="wtKp" ${WT.kp?'checked':''}> Detector points</label><label><input type="checkbox" id="wtFit" ${WT.fit?'checked':''}> Fitted 3D skeleton</label></div>`;
     bindSeg('wtMo',v=>{WT.mo=+v;wtBody(true)});bindSeg('wtJ',v=>{WT.joint=+v;wtBody(true)});$('wtKp').onchange=e=>{WT.kp=e.target.checked;wtBody(false)};$('wtFit').onchange=e=>{WT.fit=e.target.checked;wtBody(false)}}
   const ov=id=>{const c=mo.cams[id],u=wtU(id,true);let o='';
-    if(WT.fit){const p=c.body.map(X=>proj(id,X));o+=EDGES.filter(([a,b])=>a<17&&b<17&&p[a]&&p[b]).map(([a,b])=>`<line x1="${p[a][0]}" y1="${p[a][1]}" x2="${p[b][0]}" y2="${p[b][1]}" stroke="${HIT.has(a)&&HIT.has(b)?'#86aaf7':'#f1f4f9'}" stroke-width="${2.4*u}" stroke-linecap="round"/>`).join('')}
-    if(WT.kp)o+=c.kp.map(([x,y,s])=>s>0.5?`<circle cx="${x}" cy="${y}" r="${3.4*u}" fill="#d8f02b" stroke="#111829" stroke-width="${u}"/>`:`<circle cx="${x}" cy="${y}" r="${3.4*u}" fill="none" stroke="#d8f02b" stroke-width="${1.4*u}"/>`).join('');
+    if(WT.fit){const p=c.body.map(X=>proj(id,X));o+=EDGES.filter(([a,b])=>a<17&&b<17&&p[a]&&p[b]).map(([a,b])=>`<line x1="${p[a][0]}" y1="${p[a][1]}" x2="${p[b][0]}" y2="${p[b][1]}" stroke="${HIT.has(a)&&HIT.has(b)?'#86aaf7':'#f4f4f4'}" stroke-width="${2.4*u}" stroke-linecap="round"/>`).join('')}
+    if(WT.kp)o+=c.kp.map(([x,y,s])=>s>0.5?`<circle cx="${x}" cy="${y}" r="${3.4*u}" fill="#d8f02b" stroke="#181818" stroke-width="${u}"/>`:`<circle cx="${x}" cy="${y}" r="${3.4*u}" fill="none" stroke="#d8f02b" stroke-width="${1.4*u}"/>`).join('');
     const k=c.kp[WT.joint];o+=`<circle cx="${k[0]}" cy="${k[1]}" r="${9*u}" fill="none" stroke="#f2a07b" stroke-width="${2.2*u}"/>`;return o};
   if(!$('wtRay'))$('wtFig').innerHTML=`<div class="wt-pair" id="wtPair"></div><div class="wt-plot" id="wtRay"></div><p class="wt-hint" id="wtRayH"></p>`;
   $('wtPair').innerHTML=still('91',ov('91'),true)+still('93',ov('93'),true);
@@ -1045,10 +1045,10 @@ function wtBody(init){const mo=WD.moments[WT.mo];
   const rays=['91','93'].map(id=>{const k=mo.cams[id].kp[WT.joint];return{id,o:CAMP[id].C,d:unproj(id,k[0],k[1])}});
   const J=mo.cams['91'].body[WT.joint],rm=rayMiss(rays[0].o,rays[0].d,rays[1].o,rays[1].d);
   const el=$('wtRay'),F=topFrame(el,[-2.5,NETY+1.5],[-2,CW+2],300),X=F.X,Y=F.Y;
-  let o=`<rect x="${X([0,0])}" y="${Y([0,0])}" width="${NETY*F.sc}" height="${CW*F.sc}" fill="#22305a"/>`+COURT3.filter(([a])=>a[1]<NETY).map(([a,b])=>{const b2=[b[0],Math.min(b[1],NETY)];return`<line x1="${X(a)}" y1="${Y(a)}" x2="${X(b2)}" y2="${Y(b2)}" stroke="#6d7ca3" stroke-width="1"/>`}).join('');
+  let o=`<rect x="${X([0,0])}" y="${Y([0,0])}" width="${NETY*F.sc}" height="${CW*F.sc}" fill="#313131"/>`+COURT3.filter(([a])=>a[1]<NETY).map(([a,b])=>{const b2=[b[0],Math.min(b[1],NETY)];return`<line x1="${X(a)}" y1="${Y(a)}" x2="${X(b2)}" y2="${Y(b2)}" stroke="#7c7c7c" stroke-width="1"/>`}).join('');
   o+=`<line x1="${X([-0.9,NETY])}" y1="${Y([-0.9,NETY])}" x2="${X([CW+0.9,NETY])}" y2="${Y([CW+0.9,NETY])}" stroke="#86aaf7" stroke-width="2"/>`;
   for(const r of rays){const L=(ok(J)?Math.hypot(...sub3(J,r.o)):12)*1.25,E=r.o.map((v,i)=>v+r.d[i]*L);o+=`<line x1="${X(r.o)}" y1="${Y(r.o)}" x2="${X(E)}" y2="${Y(E)}" stroke="#d8f02b" stroke-width="1.6" stroke-dasharray="6 4"/><circle cx="${X(r.o)}" cy="${Y(r.o)}" r="5" fill="#f2a07b"/><text x="${X(r.o)-8}" y="${Y(r.o)+(r.o[0]>5?18:-8)}" text-anchor="end" style="fill:var(--fg)">${camName(r.id)}</text>`}
-  if(ok(J))o+=`<circle cx="${X(J)}" cy="${Y(J)}" r="6" fill="#f2a07b" stroke="#111829" stroke-width="2"/>`;
+  if(ok(J))o+=`<circle cx="${X(J)}" cy="${Y(J)}" r="6" fill="#f2a07b" stroke="#181818" stroke-width="2"/>`;
   el.innerHTML=`<svg width="${F.W}" height="${F.H}" viewBox="0 0 ${F.W} ${F.H}" role="img" aria-label="Top view of the two camera rays meeting at the joint">${o}</svg>`;
   const res=['91','93'].map(id=>{const k=mo.cams[id].kp[WT.joint],p=proj(id,mo.cams[id].body[WT.joint]);return p?Math.hypot(p[0]-k[0],p[1]-k[1]):NaN});
   if(rm.miss>0.15)$('wtRayH').textContent+=` Here the rays miss by ${(rm.miss*100).toFixed(0)} cm. The two pictures are ${(Math.abs(mo.cams['91'].t-mo.cams['93'].t)/FPS*1000).toFixed(0)} ms apart, which moves a fast joint a few cm at most; the rest is a detection that is off (the fitted joint is ${res[0].toFixed(0)} px from camera 1's point and ${res[1].toFixed(0)} px from camera 2's). Fitting the whole motion at once lets the smooth curve overrule a bad detection.`;
@@ -1085,13 +1085,13 @@ function racketDiagram(){const W=560,H=284,sc=420/0.686,x0=40,yc=112,X=y=>x0+y*s
   o+=`<ellipse cx="${X(HC)}" cy="${yc}" rx="${HA*sc}" ry="${HB*sc}" fill="none" stroke="#ff9440" stroke-width="3"/><ellipse cx="${X(HC)}" cy="${yc}" rx="${0.163*sc}" ry="${0.123*sc}" fill="#ff9440" fill-opacity=".14" stroke="#ff9440" stroke-opacity=".5"/>`;
   for(let i=-5;i<=5;i++){const yy=i*0.02;const half=0.163*Math.sqrt(Math.max(0,1-(yy/0.123)**2));o+=`<line x1="${X(HC-half)}" x2="${X(HC+half)}" y1="${Yv(yy)}" y2="${Yv(yy)}" stroke="#ff9440" stroke-opacity=".25"/>`}
   for(let i=-7;i<=7;i++){const xx=i*0.02;const half=0.123*Math.sqrt(Math.max(0,1-(xx/0.163)**2));o+=`<line y1="${Yv(-half)}" y2="${Yv(half)}" x1="${X(HC+xx)}" x2="${X(HC+xx)}" stroke="#ff9440" stroke-opacity=".25"/>`}
-  const dot=(y,lab,dy)=>`<circle cx="${X(y)}" cy="${yc}" r="5" fill="#d8f02b" stroke="#111829" stroke-width="2"/><text x="${X(y)}" y="${yc+dy}" text-anchor="middle" style="fill:var(--fg)">${lab}</text>`;
+  const dot=(y,lab,dy)=>`<circle cx="${X(y)}" cy="${yc}" r="5" fill="#d8f02b" stroke="#181818" stroke-width="2"/><text x="${X(y)}" y="${yc+dy}" text-anchor="middle" style="fill:var(--fg)">${lab}</text>`;
   o+=dot(0,'butt',-14)+dot(HC-HA,'bridge',-14);
-  o+=`<circle cx="${X(HC+HA)}" cy="${yc}" r="5" fill="#d8f02b" stroke="#111829" stroke-width="2"/><text x="${X(HC+HA)+10}" y="${yc+4}" style="fill:var(--fg)">tip</text>`;
-  const side=(dy,ty)=>`<circle cx="${X(HC)}" cy="${yc+dy}" r="5" fill="#d8f02b" stroke="#111829" stroke-width="2"/><text x="${X(HC)}" y="${yc+ty}" text-anchor="middle" style="fill:var(--fg)">hoop side</text>`;
+  o+=`<circle cx="${X(HC+HA)}" cy="${yc}" r="5" fill="#d8f02b" stroke="#181818" stroke-width="2"/><text x="${X(HC+HA)+10}" y="${yc+4}" style="fill:var(--fg)">tip</text>`;
+  const side=(dy,ty)=>`<circle cx="${X(HC)}" cy="${yc+dy}" r="5" fill="#d8f02b" stroke="#181818" stroke-width="2"/><text x="${X(HC)}" y="${yc+ty}" text-anchor="middle" style="fill:var(--fg)">hoop side</text>`;
   o+=side(-HB*sc,-HB*sc-12)+side(HB*sc,HB*sc+21);   // the two hoop sides: the widest points, labelled as a pair (edgeA / edgeB)
-  const dim=(a,b,yv,lab)=>`<line x1="${X(a)}" x2="${X(b)}" y1="${yv}" y2="${yv}" stroke="#98a3bc" marker-start="url(#wtDim)" marker-end="url(#wtDim)"/><text x="${(X(a)+X(b))/2}" y="${yv-5}" text-anchor="middle">${lab}</text>`;
-  o=`<defs><marker id="wtDim" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 5L10 0V10z" fill="#98a3bc"/></marker></defs>`+o+dim(0,0.686,H-10,'68.6 cm')+dim(HC-0.163,HC+0.163,yc+HB*sc+42,'string bed 32.6 × 24.6 cm, 630 cm²');
+  const dim=(a,b,yv,lab)=>`<line x1="${X(a)}" x2="${X(b)}" y1="${yv}" y2="${yv}" stroke="#a3a3a3" marker-start="url(#wtDim)" marker-end="url(#wtDim)"/><text x="${(X(a)+X(b))/2}" y="${yv-5}" text-anchor="middle">${lab}</text>`;
+  o=`<defs><marker id="wtDim" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 5L10 0V10z" fill="#a3a3a3"/></marker></defs>`+o+dim(0,0.686,H-10,'68.6 cm')+dim(HC-0.163,HC+0.163,yc+HB*sc+42,'string bed 32.6 × 24.6 cm, 630 cm²');
   o+=`<text x="14" y="22" style="fill:var(--fg)">HEAD Radical MP, to scale</text><text x="14" y="38">lime dots: points checked</text><text x="14" y="52">against hand labels</text>`;
   return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="The racket model to scale, with its butt, bridge, tip and the two hoop sides">${o}</svg>`}
 function wtBall(init){if(!wtStroke())WT.si=serves.findIndex(s=>s.spin&&s.spin.v0);const W_=wtStroke();if(!W_)return;
@@ -1118,16 +1118,16 @@ function wtBall(init){if(!wtStroke())WT.si=serves.findIndex(s=>s.spin&&s.spin.v0
   const call=L?bounceCall({...s,land:[L[1],L[2]],clearance:nc,land_cov:null}):null;
   const el=$('wtFly'),W=el.clientWidth||640,H1=Math.round(Math.max(230,Math.min(340,W*0.52))),H2=Math.round(Math.max(120,Math.min(190,W*0.27))),H=H1+H2+22,l=40,r=14,t=18;
   const ymax=Math.max(CL+1.5,L?L[2]+1:0,Lf?Lf[2]+1:0),X=y=>l+(y+1.5)/(ymax+1.5)*(W-l-r),zmax=3.4,Z=z=>t+(zmax-z)/zmax*(H1-t-22),yT=H1+12,XX=x=>yT+(x+1)/(CW+2)*(H2-6);
-  let o=`<rect x="${X(0)}" y="${Z(0)}" width="${X(CL)-X(0)}" height="3" fill="#2f5fa6"/>`;
+  let o=`<rect x="${X(0)}" y="${Z(0)}" width="${X(CL)-X(0)}" height="3" fill="#595959"/>`;
   for(const z of [1,2,3])o+=`<line x1="${l}" x2="${W-r}" y1="${Z(z)}" y2="${Z(z)}" stroke="var(--line)"/><text x="${l-6}" y="${Z(z)+4}" text-anchor="end">${z} m</text>`;
   o+=`<line x1="${X(NETY)}" x2="${X(NETY)}" y1="${Z(0)}" y2="${Z(0.914)}" stroke="#86aaf7" stroke-width="3"/><text x="${X(NETY)}" y="${Z(0.914)-6}" text-anchor="middle">net</text>`;
-  const svc=s.kind==='serve'?CL-SERV:CL;o+=`<line x1="${X(svc)}" x2="${X(svc)}" y1="${Z(0)-6}" y2="${Z(0)+6}" stroke="#c9d1e4" stroke-width="2"/><text x="${X(svc)}" y="${Z(0)+18}" text-anchor="middle">${s.kind==='serve'?'service line':'baseline'}</text>`;
-  o+=`<rect x="${X(0)}" y="${XX(0)}" width="${X(CL)-X(0)}" height="${XX(CW)-XX(0)}" fill="#22305a"/>`+COURT3.map(([a,b])=>`<line x1="${X(a[1])}" y1="${XX(a[0])}" x2="${X(b[1])}" y2="${XX(b[0])}" stroke="#6d7ca3" stroke-width="1"/>`).join('')+`<line x1="${X(NETY)}" x2="${X(NETY)}" y1="${XX(-0.9)}" y2="${XX(CW+0.9)}" stroke="#a4afca" stroke-width="2"/>`;
+  const svc=s.kind==='serve'?CL-SERV:CL;o+=`<line x1="${X(svc)}" x2="${X(svc)}" y1="${Z(0)-6}" y2="${Z(0)+6}" stroke="#d1d1d1" stroke-width="2"/><text x="${X(svc)}" y="${Z(0)+18}" text-anchor="middle">${s.kind==='serve'?'service line':'baseline'}</text>`;
+  o+=`<rect x="${X(0)}" y="${XX(0)}" width="${X(CL)-X(0)}" height="${XX(CW)-XX(0)}" fill="#313131"/>`+COURT3.map(([a,b])=>`<line x1="${X(a[1])}" y1="${XX(a[0])}" x2="${X(b[1])}" y2="${XX(b[0])}" stroke="#7c7c7c" stroke-width="1"/>`).join('')+`<line x1="${X(NETY)}" x2="${X(NETY)}" y1="${XX(-0.9)}" y2="${XX(CW+0.9)}" stroke="#afafaf" stroke-width="2"/>`;
   const pl=(path,t1,t2,col,w,dash)=>{const p=path.pts.filter(q=>q[0]>=t1-1e-6&&q[0]<=t2+1e-6);if(p.length<2)return'';const sd=p.map((q,i)=>(i?'L':'M')+X(q[2]).toFixed(1)+' '+Z(q[3]).toFixed(1)).join(''),tp=p.map((q,i)=>(i?'L':'M')+X(q[2]).toFixed(1)+' '+XX(q[1]).toFixed(1)).join('');
     return `<path d="${sd}${tp}" fill="none" stroke="${col}" stroke-width="${w}" ${dash?'stroke-dasharray="7 5"':''}/>`};
   o+=pl(fit,t0,te,'#d8f02b',2.5,false)+pl(fit,te,1e9,'#d8f02b',2,true);if(!WT._fit)o+=pl(mine,t0,1e9,'#f2a07b',2.5,false);
-  o+=trk.map(q=>`<circle cx="${X(q[2])}" cy="${Z(q[3])}" r="3.6" fill="#d8f02b" stroke="#111829"/><circle cx="${X(q[2])}" cy="${XX(q[1])}" r="3" fill="#d8f02b" stroke="#111829"/>`).join('');
-  o+=`<circle cx="${X(s.hit[1])}" cy="${Z(s.hit[2])}" r="6" fill="none" stroke="#f1f4f9" stroke-width="2"/><text x="${X(s.hit[1])+10}" y="${Z(s.hit[2])+16}" style="fill:var(--fg)">hit</text>`;
+  o+=trk.map(q=>`<circle cx="${X(q[2])}" cy="${Z(q[3])}" r="3.6" fill="#d8f02b" stroke="#181818"/><circle cx="${X(q[2])}" cy="${XX(q[1])}" r="3" fill="#d8f02b" stroke="#181818"/>`).join('');
+  o+=`<circle cx="${X(s.hit[1])}" cy="${Z(s.hit[2])}" r="6" fill="none" stroke="#f4f4f4" stroke-width="2"/><text x="${X(s.hit[1])+10}" y="${Z(s.hit[2])+16}" style="fill:var(--fg)">hit</text>`;
   for(const[q,c]of [[Lf,'#d8f02b'],[WT._fit?null:L,'#f2a07b']])if(q)o+=`<circle cx="${X(q[2])}" cy="${Z(0)}" r="6" fill="${c}"/><circle cx="${X(q[2])}" cy="${XX(q[1])}" r="5" fill="${c}"/>`;
   el.innerHTML=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Side and top views of the ball flight">${o}</svg>`;
   nums([[call?call.t:'no bounce','first bounce'+(L?`, ${L[2].toFixed(1)} m down the court`:'')],[`${(miss*100).toFixed(0)} cm`,'off the tracked flight, RMS'],[nc!=null?`${(nc*100).toFixed(0)} cm`:'—','net clearance'],['1.15 m','tested bounce error along the flight']])}
@@ -1157,7 +1157,7 @@ const CO_VIEWS=[['q','¾ behind',[3.3,-3.9,2.0],[0,0.3,1.45],'¾'],['side','Side
 const coS=kk=>Math.abs(kk)<0.3?'contact':`${kk<0?'−':'+'}${Math.abs(kk/FPS).toFixed(2)} s`;
 function initCoach(){
   fetch('coach/meta.json?v='+SPRV).then(r=>r.ok?r.json():Promise.reject(new Error('no coach data'))).then(M=>{
-    const el=$('coStage'),r=makeRenderer(el),sc=new THREE.Scene();sc.background=new THREE.Color(0x131a2e);lights(sc);court(sc,true);
+    const el=$('coStage'),r=makeRenderer(el),sc=new THREE.Scene();sc.background=new THREE.Color(0x1a1a1a);lights(sc);court(sc,true);
     const cam=new THREE.PerspectiveCamera(38,1,0.05,200);cam.up.set(0,0,1);
     const ctl=new THREE.OrbitControls(cam,r.domElement);ctl.enableDamping=true;ctl.enablePan=false;ctl.enableZoom=false;   // the wheel scrolls the page here; drag turns the view
     const sg=new THREE.BufferGeometry(),scol=[];sg.setAttribute('position',new THREE.BufferAttribute(new Float32Array(EDGES.length*6),3));
@@ -1235,8 +1235,8 @@ const HCOV_OP=[.07,.14,.22];   // coverage shading for 1, 2, 3+ cameras
 const PLAN_SIM={joints:99.6,cm:1.7};   // the planning tool's held-out simulation of two-player rallies (31 frames, both players)
 let HV=null;
 const HV_VIEWS=[['orbit','Overview'],['side','Side profile'],['top','Top'],['cam','From the camera']];
-function hallText(lab,col){const w=lab.length>3?320:150,cv=document.createElement('canvas');cv.width=w;cv.height=96;const c=cv.getContext('2d');c.fillStyle='rgba(13,19,34,.9)';
-  c.beginPath();if(c.roundRect)c.roundRect(4,8,w-8,80,40);else c.rect(4,8,w-8,80);c.fill();c.strokeStyle=col;c.lineWidth=5;c.stroke();c.fillStyle='#f1f4f9';c.font='600 44px Inter,system-ui,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(lab,w/2,50);
+function hallText(lab,col){const w=lab.length>3?320:150,cv=document.createElement('canvas');cv.width=w;cv.height=96;const c=cv.getContext('2d');c.fillStyle='rgba(19,19,19,.9)';
+  c.beginPath();if(c.roundRect)c.roundRect(4,8,w-8,80,40);else c.rect(4,8,w-8,80);c.fill();c.strokeStyle=col;c.lineWidth=5;c.stroke();c.fillStyle='#f4f4f4';c.font='600 44px Inter,system-ui,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(lab,w/2,50);
   const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(cv),depthTest:false,transparent:true}));sp.scale.set(3.2*w/320,0.96,1);sp.renderOrder=5;return sp}
 function frRays(d,hf,vf){const D_=V(d).normalize(),r=D_.clone().cross(new THREE.Vector3(0,0,1)).normalize(),u=r.clone().cross(D_),tx=Math.tan(hf*Math.PI/360),ty=Math.tan(vf*Math.PI/360);
   return [[-1,1],[1,1],[1,-1],[-1,-1]].map(([a,b])=>D_.clone().addScaledVector(r,a*tx).addScaledVector(u,b*ty).normalize().toArray())}
@@ -1264,17 +1264,17 @@ function hallCoverage(cams){   // count the cameras that see each 0.5 m cell, 1 
     const me=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:BALLC,transparent:true,opacity:HCOV_OP[i],depthWrite:false,side:THREE.DoubleSide}));me.renderOrder=1;m.add(me)});
   return {mesh:m,near:100*n2[0]/nn[0],far:100*n2[1]/nn[1],three:100*n3/(nn[0]+nn[1])}}
 function initHall(){
-  const el=$('hallStage'),r=makeRenderer(el),sc=new THREE.Scene();sc.background=new THREE.Color(0x131a2e);lights(sc);
+  const el=$('hallStage'),r=makeRenderer(el),sc=new THREE.Scene();sc.background=new THREE.Color(0x1a1a1a);lights(sc);
   const y0=-HALL.run,y1=CL+HALL.run,x0=CW/2-HALL.half,x1=CW/2+HALL.half,flat=(w,h,col,op=1)=>new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color:col,transparent:op<1,opacity:op,side:THREE.DoubleSide,depthWrite:op===1}));
-  const floor=flat(x1-x0,y1-y0,0x182139);floor.position.set((x0+x1)/2,(y0+y1)/2,-0.012);sc.add(floor);court(sc,true);   // the court as in the session replay
+  const floor=flat(x1-x0,y1-y0,0x212121);floor.position.set((x0+x1)/2,(y0+y1)/2,-0.012);sc.add(floor);court(sc,true);   // the court as in the session replay
   // end walls up to the beams' ends (see-through); the sides are open
-  const wm=new THREE.MeshBasicMaterial({color:0x9fb3d9,transparent:true,opacity:.07,side:THREE.DoubleSide,depthWrite:false}),edge=new THREE.LineBasicMaterial({color:0x6d7ca3,transparent:true,opacity:.7});
+  const wm=new THREE.MeshBasicMaterial({color:0xb1b1b1,transparent:true,opacity:.07,side:THREE.DoubleSide,depthWrite:false}),edge=new THREE.LineBasicMaterial({color:0x7c7c7c,transparent:true,opacity:.7});
   const walls=new THREE.Group();
   for(const y of [y0,y1]){const w=new THREE.Mesh(new THREE.PlaneGeometry(x1-x0,HALL.endH),wm);w.rotation.x=Math.PI/2;w.position.set((x0+x1)/2,y,HALL.endH/2);walls.add(w);
     walls.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([V([x0,y,0]),V([x0,y,HALL.endH]),V([x1,y,HALL.endH]),V([x1,y,0])]),edge))}
   sc.add(walls);
   // roof beams along the court's length, rising from the end walls to their peak over the net: over the centre line, both sidelines and one court width further out
-  const beams=new THREE.Group(),bm=new THREE.MeshLambertMaterial({color:0x7d8394});
+  const beams=new THREE.Group(),bm=new THREE.MeshLambertMaterial({color:0x838383});
   for(const q of [-3,-1,0,1,3]){const x=CW/2+q*CW/2;for(const [ya,yb] of [[y0,NETY],[y1,NETY]]){const a=V([x,ya,HALL.endH]),b=V([x,yb,HALL.midH]),d=b.clone().sub(a),len=d.length();
     const m=new THREE.Mesh(new THREE.BoxGeometry(0.2,len,0.36),bm);m.position.copy(a).addScaledVector(d,.5);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());beams.add(m)}}
   sc.add(beams);
@@ -1282,9 +1282,9 @@ function initHall(){
   const SU=hallSetups(),sets={};
   for(const [key,list] of Object.entries(SU)){const grp=new THREE.Group(),cones=new THREE.Group(),cams=[];
     list.forEach((c,i)=>{const g=new THREE.Group(),o=V(c.c),dv=V(c.d);
-      const body=new THREE.Mesh(new THREE.BoxGeometry(.16,.16,.26),new THREE.MeshLambertMaterial({color:0xe9edf6}));body.position.copy(o);body.lookAt(o.clone().add(dv));g.add(body);
+      const body=new THREE.Mesh(new THREE.BoxGeometry(.16,.16,.26),new THREE.MeshLambertMaterial({color:0xededed}));body.position.copy(o);body.lookAt(o.clone().add(dv));g.add(body);
       const lens=new THREE.Mesh(new THREE.CylinderGeometry(.05,.06,.12,14),new THREE.MeshLambertMaterial({color:c.col}));lens.position.copy(o).addScaledVector(dv,.18);lens.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),dv);g.add(lens);
-      if(key==='now')g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([V([c.c[0],c.c[1],0]),V([c.c[0],c.c[1],c.c[2]-.08])]),new THREE.LineBasicMaterial({color:0xa4afca})));
+      if(key==='now')g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([V([c.c[0],c.c[1],0]),V([c.c[0],c.c[1],c.c[2]-.08])]),new THREE.LineBasicMaterial({color:0xafafaf})));
       const lab=hallText(c.lab,'#'+c.col.toString(16).padStart(6,'0'));lab.position.set(c.c[0],c.c[1],c.c[2]+(key==='now'?0.9:0.8));g.add(lab);
       const q=c.fr.map(d=>{const v=V(d),ts=[60];if(v.z<0)ts.push(c.c[2]/-v.z);if(v.y)ts.push(((v.y>0?y1:y0)-c.c[1])/v.y);if(v.x)ts.push(((v.x>0?x1:x0)-c.c[0])/v.x);for(const sg of [1,-1]){const kq=sg*(HALL.midH-HALL.endH)/(NETY-y0),z0=HALL.endH-kq*(sg>0?y0:y1),den=v.z-kq*v.y;if(Math.abs(den)>1e-9){const t=(z0+kq*c.c[1]-c.c[2])/den,yh=c.c[1]+t*v.y;if(sg>0?yh<=NETY:yh>=NETY)ts.push(t)}}return v.multiplyScalar(Math.min(...ts.filter(t=>t>0))).add(o)}),pos=[];   // rays stop at the floor, the end walls or the hall's sides
       for(let k=0;k<4;k++)pos.push(...o.toArray(),...q[k].toArray(),...q[(k+1)%4].toArray());
@@ -1299,7 +1299,7 @@ function initHall(){
   layers.forEach(Lr=>{const b=at(Lr.ball,3,0,0);if(!b||!ok(b))return;const m=new THREE.Mesh(new THREE.SphereGeometry(.07,12,10),hm);m.position.set(...b);hits.add(m);dl.push(V(b),V([b[0],b[1],0]))});
   hits.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(dl),new THREE.LineBasicMaterial({color:BALLC,transparent:true,opacity:.35})));
   {const Lr=layers[0],pts=[];EDGES.forEach(([a,b])=>{const J=j=>j<17?at(Lr.body,51,j*3,0):(Lr.feet?at(Lr.feet,18,(j-17)*3,0):null),p=J(a),q=J(b);if(p&&q&&ok(p)&&ok(q))pts.push(V(p),V(q))});
-   hits.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:0xe9edf6})));
+   hits.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:0xededed})));
    const bu=at(Lr.rack,6,0,0),tp=at(Lr.rack,6,3,0),rq=racketObj(RACKC);placeRacket(rq,bu,tp,at(Lr.ex,3,0,0),null);hits.add(rq)}
   sc.add(hits);
   const cam=new THREE.PerspectiveCamera(40,1,0.05,300);cam.up.set(0,0,1);
