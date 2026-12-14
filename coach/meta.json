@@ -1,0 +1,351 @@
+{
+ "k0": -56,
+ "k1": 28,
+ "fps_clip": 30,
+ "w": 448,
+ "h": 560,
+ "serves": [
+  {
+   "i": 0,
+   "n": 1,
+   "phases": [
+    [
+     "Toss",
+     -36.5
+    ],
+    [
+     "Trophy",
+     -15.75
+    ],
+    [
+     "Racket drop",
+     -5.0
+    ],
+    [
+     "Contact",
+     0.0
+    ],
+    [
+     "Landing",
+     6.0
+    ]
+   ],
+   "nums": {
+    "speed": 170.7,
+    "head": 116.28,
+    "height": 2.53,
+    "toss": 0.63,
+    "knee": 69.9,
+    "inside": 0.48,
+    "drop": 0.483,
+    "side": "ad",
+    "land_foot": "L"
+   }
+  },
+  {
+   "i": 1,
+   "n": 2,
+   "phases": [
+    [
+     "Toss",
+     -40.25
+    ],
+    [
+     "Trophy",
+     -15.0
+    ],
+    [
+     "Racket drop",
+     -4.75
+    ],
+    [
+     "Contact",
+     0.0
+    ],
+    [
+     "Landing",
+     7.0
+    ]
+   ],
+   "nums": {
+    "speed": 168.9,
+    "head": 117.36,
+    "height": 2.58,
+    "toss": 0.82,
+    "knee": 75.8,
+    "inside": 0.432,
+    "drop": 0.532,
+    "side": "ad",
+    "land_foot": "L"
+   }
+  },
+  {
+   "i": 2,
+   "n": 3,
+   "phases": [
+    [
+     "Toss",
+     -40.0
+    ],
+    [
+     "Trophy",
+     -13.75
+    ],
+    [
+     "Racket drop",
+     -4.75
+    ],
+    [
+     "Contact",
+     0.0
+    ],
+    [
+     "Landing",
+     7.0
+    ]
+   ],
+   "nums": {
+    "speed": 146.7,
+    "head": 115.56,
+    "height": 2.64,
+    "toss": 0.77,
+    "knee": 75.5,
+    "inside": 0.623,
+    "drop": 0.478,
+    "side": "ad",
+    "land_foot": "L"
+   }
+  },
+  {
+   "i": 3,
+   "n": 4,
+   "phases": [
+    [
+     "Toss",
+     -35.0
+    ],
+    [
+     "Trophy",
+     -12.75
+    ],
+    [
+     "Racket drop",
+     -4.75
+    ],
+    [
+     "Contact",
+     0.0
+    ],
+    [
+     "Landing",
+     6.0
+    ]
+   ],
+   "nums": {
+    "speed": 166.6,
+    "head": 113.76,
+    "height": 2.58,
+    "toss": 0.55,
+    "knee": 61.5,
+    "inside": 0.331,
+    "drop": 0.52,
+    "side": "ad",
+    "land_foot": "L"
+   }
+  },
+  {
+   "i": 4,
+   "n": 5,
+   "phases": [
+    [
+     "Toss",
+     -34.25
+    ],
+    [
+     "Trophy",
+     -13.5
+    ],
+    [
+     "Racket drop",
+     -4.75
+    ],
+    [
+     "Contact",
+     0.0
+    ],
+    [
+     "Landing",
+     7.0
+    ]
+   ],
+   "nums": {
+    "speed": 130.9,
+    "head": 105.48,
+    "height": 2.64,
+    "toss": 0.48,
+    "knee": 62.3,
+    "inside": 0.292,
+    "drop": 0.477,
+    "side": "deuce",
+    "land_foot": "L"
+   }
+  },
+  {
+   "i": 5,
+   "n": 6,
+   "phases": [
+    [
+     "Toss",
+     -33.5
+    ],
+    [
+     "Trophy",
+     -12.75
+    ],
+    [
+     "Racket drop",
+     -5.75
+    ],
+    [
+     "Contact",
+     0.0
+    ],
+    [
+     "Landing",
+     5.0
+    ]
+   ],
+   "nums": {
+    "speed": 113.5,
+    "head": 100.08,
+    "height": 2.43,
+    "toss": 0.54,
+    "knee": 61.4,
+    "inside": 0.524,
+    "drop": 0.457,
+    "side": "deuce",
+    "land_foot": "L"
+   }
+  },
+  {
+   "i": 6,
+   "n": 7,
+   "phases": [
+    [
+     "Toss",
+     -35.0
+    ],
+    [
+     "Trophy",
+     -11.75
+    ],
+    [
+     "Racket drop",
+     -5.25
+    ],
+    [
+     "Contact",
+     0.0
+    ],
+    [
+     "Landing",
+     5.0
+    ]
+   ],
+   "nums": {
+    "speed": 106.0,
+    "head": 97.2,
+    "height": 2.41,
+    "toss": 0.6,
+    "knee": 59.9,
+    "inside": 0.368,
+    "drop": 0.466,
+    "side": "deuce",
+    "land_foot": "L"
+   }
+  },
+  {
+   "i": 7,
+   "n": 8,
+   "phases": [
+    [
+     "Toss",
+     -36.75
+    ],
+    [
+     "Trophy",
+     -11.75
+    ],
+    [
+     "Racket drop",
+     -5.75
+    ],
+    [
+     "Contact",
+     0.0
+    ],
+    [
+     "Landing",
+     5.0
+    ]
+   ],
+   "nums": {
+    "speed": 114.6,
+    "head": 92.52,
+    "height": 2.43,
+    "toss": 0.69,
+    "knee": 59.2,
+    "inside": 0.318,
+    "drop": 0.503,
+    "side": "deuce",
+    "land_foot": "L"
+   }
+  },
+  {
+   "i": 8,
+   "n": 9,
+   "phases": [
+    [
+     "Toss",
+     -36.5
+    ],
+    [
+     "Trophy",
+     -16.25
+    ],
+    [
+     "Racket drop",
+     -5.0
+    ],
+    [
+     "Contact",
+     0.0
+    ],
+    [
+     "Landing",
+     6.0
+    ]
+   ],
+   "nums": {
+    "speed": 115.6,
+    "head": 105.48,
+    "height": 2.51,
+    "toss": 0.66,
+    "knee": 73.8,
+    "inside": 0.313,
+    "drop": 0.591,
+    "side": "deuce",
+    "land_foot": "L"
+   }
+  }
+ ],
+ "avg": {
+  "speed": 137.056,
+  "head": 107.08,
+  "height": 2.528,
+  "toss": 0.638,
+  "knee": 66.589,
+  "inside": 0.409,
+  "drop": 0.501
+ }
+}

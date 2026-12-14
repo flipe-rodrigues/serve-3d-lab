@@ -1,0 +1,1407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>html,body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+</head>
+<body>
+<title>Serve 3D Lab</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: an analyst's instrument for one serving session
+   IDEA a match-analysis console: deep navy panels, optic-lime for what matters
+   PICTURE the live 3D reconstruction, large, both camera feeds docked beside it
+   COLOUR navy ground #111829, panels #182139, lime accent, coral and sky as working colours
+   TYPE Sora display + Inter text + JetBrains Mono figures
+   LAYOUT laptop: replay 2.1fr/1fr, then aligned lab 3D + averaged cameras, time-course small multiples, strings + table. phone: stacked */
+:root{color-scheme:dark;--bg:#111829;--panel:#182139;--panel2:#141c31;--line:#2a3658;--soft:#212b48;--fg:#f1f4f9;--muted:#98a3bc;--faint:#5e6a8b;--lime:#d8f02b;--limeink:#151a06;--coral:#f2a07b;--sky:#86aaf7;--ball:var(--lime);--rack:#ff9440;--view:#131a2e}
+*{box-sizing:border-box;min-width:0}
+html,body{background:var(--bg);color:var(--fg)}
+body{margin:0;font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(18px,3vw,32px);padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1440px;margin:0 auto;display:grid;gap:16px}
+h1{font:700 clamp(26px,3.2vw,40px)/1.08 Sora,Inter,sans-serif;letter-spacing:-.02em;margin:0;max-width:24ch}
+.lede{color:var(--muted);max-width:80ch;margin:8px 0 0}
+h2{font:600 13px/1.3 Sora,Inter,sans-serif;text-transform:uppercase;letter-spacing:.16em;color:#c9d1e4;margin:0}
+h3{font:600 11px/1.3 Inter,sans-serif;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);margin:0 0 8px}
+.card{background:var(--panel);border-radius:16px;padding:18px 20px}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px 16px;margin-bottom:12px}
+.head p{margin:0;color:var(--muted);font-size:13px}
+.top{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px;align-items:end}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border-radius:16px;overflow:hidden}
+.kpi{background:var(--panel);padding:14px 16px}
+.kpi b{display:block;font:600 clamp(20px,2.2vw,28px)/1.1 "JetBrains Mono",monospace;white-space:nowrap}
+.kpi span{font-size:12px;color:var(--muted)}
+.kpi.lead{background:var(--lime);color:var(--limeink)}.kpi.lead span{color:#3b4310}
+.row2{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(0,1fr);gap:12px}
+.stage{position:relative;background:var(--view);border-radius:12px;overflow:hidden;min-height:500px}
+.stage canvas{position:absolute;inset:0;width:100%!important;height:100%!important;display:block}
+.vids{display:grid;grid-template-rows:1fr 1fr;gap:12px}
+.vid{position:relative;background:#000;border-radius:12px;overflow:hidden;aspect-ratio:4/3}
+.vid video,.vid canvas{width:100%;height:100%;object-fit:contain;display:block}
+.tag{position:absolute;left:8px;top:8px;background:rgba(13,19,34,.8);color:var(--fg);font-size:12px;padding:3px 9px;border-radius:999px}
+.pick{position:absolute;left:10px;top:34px;bottom:30px;display:flex;flex-direction:column;gap:4px;z-index:2;overflow-y:auto;padding-right:2px}
+.pick button{min-height:0;padding:3px 9px 3px 7px;font:12px "JetBrains Mono",monospace;border-radius:8px;display:flex;align-items:center;gap:6px;background:rgba(20,28,49,.85)}
+.pick button i{width:8px;height:8px;border-radius:50%;flex:none}
+.pick button[aria-pressed=true]{background:var(--lime);color:var(--limeink);border-color:var(--lime)}
+.pick button.off{opacity:.45}
+.pick small{font:10.5px/1.25 Inter,sans-serif;color:var(--faint);max-width:7em;margin-top:2px}
+.hint{position:absolute;right:10px;bottom:8px;color:var(--faint);font-size:12px;pointer-events:none}
+.legend{position:absolute;left:10px;top:8px;display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--fg);pointer-events:none;right:10px}
+.legend i,.sw{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.transport{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;gap:10px 14px;align-items:center;margin-top:12px}
+button,select{font:inherit;font-size:13px;color:var(--fg);background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:7px 14px;cursor:pointer;min-height:36px}
+button:hover,select:hover{border-color:var(--muted)}
+button.primary{background:var(--lime);color:var(--limeink);border-color:var(--lime);font-weight:600;min-width:76px}
+.btns{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.scrub{position:relative;height:36px}
+.scrub input{position:absolute;inset:0;width:100%;margin:0}
+.ticks{position:absolute;left:0;right:0;top:0;height:8px;pointer-events:none}
+.ticks i{position:absolute;top:0;width:2px;height:8px;background:var(--coral);border-radius:1px}
+.readout{font:12.5px/1.45 "JetBrains Mono",monospace;color:var(--muted);white-space:nowrap;text-align:left;width:25ch}.readout div{min-height:1.45em}
+.readout b{color:var(--fg);font-weight:500}
+input[type=range]{accent-color:var(--lime)}
+input[type=checkbox]{accent-color:var(--lime);width:15px;height:15px}
+label{cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--fg)}
+.opts{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px;font-size:13px;color:var(--muted)}
+.ctrls{display:flex;flex-wrap:wrap;gap:14px 26px;margin-bottom:14px}
+.ctrls>div{display:flex;flex-direction:column;gap:6px}
+.seg{display:flex;flex-wrap:wrap;gap:4px}
+.seg button{padding:5px 12px;min-height:32px}
+.seg button[aria-pressed=true]{background:var(--lime);color:var(--limeink);border-color:var(--lime);font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:4px 12px}
+.thr{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted)}
+.thr input{width:150px}
+.thr output{min-width:4.5em;font-family:"JetBrains Mono",monospace;color:var(--fg)}
+#fwTOut{min-width:8ch;text-align:right;white-space:nowrap}
+.lab{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(0,1fr);gap:12px}
+.cams{display:grid;gap:10px;align-content:start}
+.cams .vid{aspect-ratio:1}
+.cams .gh{font-size:12px;color:var(--fg);display:flex;align-items:center;gap:6px;min-height:18px}
+.settings{padding:12px 20px}
+.tl{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;margin-top:12px}
+.tl output{font:500 13px "JetBrains Mono",monospace;white-space:nowrap;min-width:6.5em;text-align:right}
+.multi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.pop{position:absolute;left:0;top:0;pointer-events:none;white-space:nowrap;font-family:Sora,Inter,sans-serif;color:#d8f02b;text-shadow:0 0 3px #0b1220,0 0 3px #0b1220,0 2px 8px rgba(0,0,0,.6);will-change:transform,opacity;z-index:3}
+.pop b{font-weight:700;font-size:44px;letter-spacing:-.02em;line-height:1}.pop span{font-weight:600;font-size:17px;margin-left:.2em}
+.kw{position:relative;padding:9px 0 11px;min-width:0}.kw input{display:block;width:100%;margin:0}
+.kw .k0{position:absolute;top:0;width:2px;height:8px;margin-left:-1px;background:var(--lime);border-radius:1px}
+.kw .kwin{position:absolute;bottom:2px;height:5px;background:rgba(216,240,43,.5);border-radius:3px}
+.chart{background:var(--panel2);border-radius:12px;padding:10px 12px 6px}
+.chart .ct{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--muted)}
+.chart .ct b{color:var(--fg);font-weight:500}
+.chart .ct span:last-child{font-family:"JetBrains Mono",monospace;color:var(--fg);white-space:nowrap}
+.chart .fig{position:relative;height:150px;cursor:crosshair}
+.chart svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:11px Inter,sans-serif;fill:var(--muted)}
+.bottom{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.6fr);gap:16px}
+#fwCard{margin-top:16px}.fw-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:20px;align-items:start}.fw-ctl{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-bottom:8px}.fw-ctl .thr input{width:200px;max-width:50vw}.fwplot svg{display:block;width:100%;height:auto;max-height:460px;background:var(--view);border-radius:10px}
+@media(max-width:900px){.fw-grid{grid-template-columns:minmax(0,1fr)}}
+.strings{position:relative;height:440px}
+.strings svg{position:absolute;inset:0;width:100%;height:100%}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:8px 10px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--soft)}
+th{font-weight:500;color:var(--muted);font-size:12px}
+td{font-family:"JetBrains Mono",monospace;font-size:12.5px}
+th:first-child,td:first-child,th:nth-child(2),td:nth-child(2){text-align:left}
+tbody tr{cursor:pointer}
+tbody tr:hover{background:var(--panel2)}
+tbody tr.off{opacity:.35}
+.small{font-size:12.5px;color:var(--muted);margin:8px 0 0}
+.notes{border:1px solid #3a4f86;background:var(--panel2)}
+.notes .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px 28px;color:var(--muted);font-size:13.5px}
+.notes p{margin:0}
+.notes b{color:var(--fg);font-weight:600}
+#loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font:13px "JetBrains Mono",monospace}
+.landg{display:grid;grid-template-columns:minmax(0,2.3fr) minmax(0,1fr);gap:16px;align-items:start}
+.landfig{position:relative;aspect-ratio:2/1;background:var(--panel2);border-radius:12px;overflow:hidden}
+.landfig svg{position:absolute;inset:0;width:100%;height:100%}
+.lstat{display:grid;gap:10px}.lstat .gr{background:var(--panel2);border-radius:12px;padding:10px 12px}
+.lstat .gt{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:500;margin-bottom:6px}
+.lstat dl{display:grid;grid-template-columns:auto auto;gap:3px 12px;margin:0;font-size:12.5px}
+.lstat dt{color:var(--muted)}.lstat dd{margin:0;text-align:right;font-family:'JetBrains Mono',monospace;white-space:nowrap}
+.lkey{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12px;color:var(--muted);margin-top:8px}.lkey svg{vertical-align:-2px;margin-right:4px}
+td small{color:var(--muted);font-size:11px}
+@media(max-width:1100px){.multi>.chart:first-child{grid-column:span 2}.landg{grid-template-columns:1fr}.lstat{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}.multi{grid-template-columns:repeat(2,minmax(0,1fr))}.bottom{grid-template-columns:1fr}.top{grid-template-columns:1fr}}
+@media(max-width:860px){.row2,.lab{grid-template-columns:1fr!important}.vids{grid-template-rows:none;grid-template-columns:1fr 1fr}.stage{min-height:380px}}
+@media(max-width:600px){.kpis{grid-template-columns:1fr 1fr}.transport{grid-template-columns:auto minmax(0,1fr)}.transport .btns{grid-column:1/-1}.readout{grid-column:1/-1;text-align:left}.multi{grid-template-columns:1fr}.multi>.chart:first-child{grid-column:auto}th,td{padding:6px 5px}.card{padding:14px}}
+
+/* walkthrough: from pixels to 3D */
+.wt-nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:4px}
+.wt-nav button{border-radius:12px;text-align:left;padding:8px 12px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.wt-nav button b{font:600 11px/1 "JetBrains Mono",monospace;color:var(--faint)}
+.wt-nav button span{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wt-nav button[aria-pressed=true]{background:var(--lime);border-color:var(--lime);color:var(--limeink)}
+.wt-nav button[aria-pressed=true] b{color:var(--limeink)}
+@media(max-width:760px){.wt-nav{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.wt-body{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:22px;margin-top:16px;align-items:start}
+@media(max-width:900px){.wt-body{grid-template-columns:minmax(0,1fr)}}
+.wt-fig{min-width:0;display:grid;gap:8px}
+.wt-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media(max-width:560px){.wt-pair{grid-template-columns:minmax(0,1fr)}}
+.wt-pair figure{margin:0;position:relative;min-width:0}
+.wt-pair svg{width:100%;height:auto;display:block;border-radius:10px;background:#000;cursor:zoom-in;touch-action:pan-y}
+.wt-pair svg.zoomed{cursor:grab}.wt-pair svg.drag{cursor:grabbing}
+.wt-pair figcaption{position:absolute;left:8px;top:8px;font-size:11.5px;background:rgba(10,14,26,.72);color:var(--fg);padding:3px 8px;border-radius:999px}
+.wt-plot{background:var(--view);border:1px solid var(--line);border-radius:12px;min-width:0}
+.wt-plot svg{display:block;width:100%}
+.wt-txt{min-width:0}
+.wt-txt h3.k{font:600 22px/1.15 Sora,sans-serif;letter-spacing:-.01em;text-transform:none;color:var(--fg);margin:0 0 8px}
+.wt-txt .lead{color:var(--fg);font-size:15px;line-height:1.5;margin:0 0 10px}
+.wt-txt p{color:var(--muted);font-size:14px;line-height:1.55;margin:0 0 10px}
+.wt-txt code{font:12.5px "JetBrains Mono",monospace;color:var(--fg)}
+.wt-ctl{display:grid;gap:10px;margin:12px 0;padding:12px;background:var(--panel2);border:1px solid var(--line);border-radius:12px}
+.wt-ctl .row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;font-size:13px;color:var(--muted)}
+.wt-ctl .row>span:first-child{min-width:6.5em;color:var(--fg)}
+.wt-ctl input[type=range]{flex:1 1 140px;min-width:0}
+.wt-ctl output{font:12.5px "JetBrains Mono",monospace;color:var(--fg);white-space:nowrap;min-width:6em;text-align:right}
+.wt-nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr));gap:8px;margin:12px 0 0}
+.wt-nums div{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-width:0}
+.wt-nums b{display:block;font:600 18px/1.2 Sora,sans-serif;color:var(--fg);white-space:nowrap}
+.wt-nums span{font-size:12px;color:var(--muted)}
+.wt-bars{display:grid;gap:8px;padding:14px}
+.wt-bars .br{display:grid;grid-template-columns:9.5em minmax(0,1fr) 4.2em;gap:10px;align-items:center;font-size:13px;color:var(--muted)}
+.wt-bars .br i{display:block;height:12px;border-radius:3px;background:var(--lime)}
+.wt-bars .br i.o{background:var(--faint)}
+.wt-bars .br em{font:normal 12.5px "JetBrains Mono",monospace;color:var(--fg);text-align:right}
+.wt-bars h4{margin:6px 0 0;font:600 12px Inter,sans-serif;color:var(--fg)}
+.wt-hint{font-size:12px;color:var(--faint);margin:0}
+
+/* coach's first screen: one serve, the real video beside the 3D, its five phases and six numbers against the session */
+.coach{padding:16px 18px;display:grid;gap:12px;--coh:clamp(340px,30vw,440px)}
+.co-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:10px 20px}
+.co-head h2{margin-bottom:4px}
+.co-say{margin:0;font:600 clamp(17px,1.6vw,21px)/1.3 Sora,Inter,sans-serif;letter-spacing:-.01em;max-width:60ch}
+.co-say span{color:var(--muted);font-weight:500}
+#coPick button{min-width:3.4em;padding:4px 10px;line-height:1.15;display:flex;flex-direction:column;align-items:center}
+#coPick button small{font:500 10.5px "JetBrains Mono",monospace;opacity:.75}
+.co-grid{display:grid;grid-template-columns:calc(var(--coh)*.8) minmax(0,1fr) minmax(230px,290px);gap:12px;height:var(--coh)}
+.co-vid{position:relative;background:#000;border-radius:12px;overflow:hidden}
+.co-vid video{width:100%;height:100%;object-fit:cover;display:block}
+.co-t{position:absolute;right:8px;bottom:8px;font:600 13px "JetBrains Mono",monospace;background:rgba(13,19,34,.8);padding:3px 9px;border-radius:999px;white-space:nowrap}
+.co-3d{min-height:0;height:100%}
+.co-views{position:absolute;left:8px;top:8px;right:8px;z-index:1}
+.co-views button{min-height:28px;padding:3px 10px;font-size:12px;background:rgba(20,28,49,.85)}
+.co-views .sm{display:none}
+.co-nums{display:grid;grid-template-rows:repeat(6,minmax(0,1fr)) auto;gap:1px;background:var(--line);border-radius:12px;overflow:hidden}
+.co-n{background:var(--panel2);padding:7px 12px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-content:center;gap:0 10px}
+.co-n .l{font-size:12px;color:var(--muted);grid-column:1/-1}
+.co-n b{font:600 clamp(19px,1.7vw,24px)/1.15 "JetBrains Mono",monospace;white-space:nowrap}
+.co-n b small{font-size:.55em;color:var(--muted);margin-left:3px;font-weight:500}
+.co-n .d{font:12px "JetBrains Mono",monospace;color:var(--muted);align-self:center;white-space:nowrap;text-align:right}
+.co-n .trk{grid-column:1/-1;position:relative;height:10px;margin:4px 4px 0}
+.co-n .trk::before{content:"";position:absolute;left:0;right:0;top:4.5px;height:1px;background:var(--line)}
+.co-n .trk i{position:absolute;top:1px;width:2px;height:8px;margin-left:-1px;background:var(--faint);border-radius:1px}
+.co-n .trk em{position:absolute;top:0;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:var(--lime)}
+.co-foot{background:var(--panel2);margin:0;padding:6px 12px;font-size:11.5px;color:var(--faint)}
+.co-bar{display:grid;grid-template-columns:auto auto auto minmax(0,1fr);gap:10px 14px;align-items:center}
+.co-scrub{position:relative;padding-bottom:16px}
+.co-scrub input{width:100%;margin:0}
+.co-ticks{position:absolute;left:8px;right:8px;bottom:0;height:14px;pointer-events:none}
+.co-ticks span{position:absolute;transform:translateX(-50%);font-size:10.5px;color:var(--muted);white-space:nowrap}
+.co-ticks span::before{content:"";position:absolute;left:50%;top:-9px;width:1px;height:6px;background:var(--muted)}
+.co-ticks span.c{color:var(--lime)}
+.co-phases{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.co-ph{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto auto;gap:0 10px;text-align:left;border-radius:12px;padding:6px;background:var(--panel2);align-items:start;min-height:0}
+.co-ph .im{grid-row:1/4;width:64px;aspect-ratio:4/5;border-radius:8px;background-size:500% 100%;background-color:#000}
+.co-ph b{font:600 14px Sora,Inter,sans-serif;margin-top:2px}
+.co-ph span.t{font:12px "JetBrains Mono",monospace;color:var(--muted)}
+.co-ph em{font-style:normal;font-size:12.5px;color:var(--fg);line-height:1.3}
+.co-ph[aria-current=true]{border-color:var(--lime);box-shadow:inset 0 0 0 1px var(--lime)}
+@media(max-width:1100px){.coach{--coh:clamp(320px,50vw,480px)}.co-grid{grid-template-columns:calc(var(--coh)*.8) minmax(0,1fr);height:auto;grid-template-rows:var(--coh) auto}
+  .co-nums{grid-column:1/-1;grid-template-rows:none;grid-template-columns:repeat(3,minmax(0,1fr))}.co-foot{grid-column:1/-1}
+  .co-phases{grid-template-columns:repeat(5,minmax(0,1fr))}.co-ph{grid-template-columns:1fr}.co-ph .im{grid-row:auto;width:100%}}
+@media(max-width:600px){.coach{--coh:68vw;padding:12px}.co-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  #coPick{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));width:100%;gap:3px}#coPick button{min-width:0;padding:3px 0}
+  .co-views .lg{display:none}.co-views .sm{display:inline}
+  .co-nums{grid-template-columns:repeat(2,minmax(0,1fr))}.co-n{grid-template-columns:1fr}.co-n .d{text-align:left}
+  .co-bar{display:flex;flex-wrap:wrap;gap:8px}.co-scrub{flex:1 1 100%}
+  .co-phases{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px}.co-ph{flex:0 0 31%;scroll-snap-align:start}
+  .co-views{gap:3px}.co-views button{padding:2px 6px;font-size:11px;min-height:26px}.co-ticks span{font-size:9.5px}}
+
+/* the hall: rough 3D sketch of the court, roof beams and cameras */
+.hall-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,340px);gap:14px}
+.hall-main{display:grid;gap:10px;align-content:start}
+.hall-3d{min-height:0;height:clamp(420px,40vw,600px)}
+.hall-low{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 20px;align-items:start}.hall-low h3{margin:0 0 4px}
+.hall-3d .co-views{right:auto}
+.hall-side{display:grid;gap:10px;align-content:start}
+.hall-pic{margin:0;border-radius:10px;overflow:hidden;background:#000;aspect-ratio:4/3}
+.hall-pic img{width:100%;height:100%;object-fit:cover;display:block}
+.hall-dl{display:grid;grid-template-columns:auto minmax(0,1fr);margin:0;font-size:13px}
+.hall-dl dt{color:var(--muted);padding:6px 12px 6px 0;border-top:1px solid var(--line)}
+.hall-dl dd{margin:0;text-align:right;font:500 13px "JetBrains Mono",monospace;padding:6px 0;border-top:1px solid var(--line)}
+.hall-side h3{margin:6px 0 0}
+.hall-set{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}.hall-set button{font-weight:600}
+.hall-say{margin:0;font-size:14px;line-height:1.5;color:var(--ink)}
+.hall-cov{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0}
+.hall-cov div{border-top:1px solid var(--line);padding-top:6px}.hall-cov b{display:block;font:600 22px "JetBrains Mono",monospace;line-height:1.1}.hall-cov span{font-size:12px;color:var(--muted)}
+#hallCam{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}#hallCam.two{grid-template-columns:repeat(2,minmax(0,1fr))}#hallCam button{padding-inline:4px}
+.hall-key{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--muted);align-items:center}.hall-key i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-2px}
+.hall-cap{font-size:12px;color:var(--muted);margin:4px 0 0}
+@media(max-width:860px){.hall-grid{grid-template-columns:1fr}.hall-main{display:contents}.hall-low{order:5}.hall-3d{height:420px}.hall-low{grid-template-columns:1fr}.hall-side{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}}
+@media(max-width:600px){.hall-3d{height:340px}.hall-3d .co-views button{padding:2px 7px;font-size:11px;min-height:26px}}
+</style>
+
+<section class="band"><div class="wrap">
+  <div class="top">
+    <div><h1 id="finding">Nine serves, rebuilt in 3D from two courtside cameras</h1>
+      <p class="lede" id="finding2">Body, racket and ball reconstructed from the cameras at each net post.</p></div>
+    <div class="kpis" id="kpis"></div>
+  </div>
+
+
+  <div class="card settings">
+    <div class="ctrls" style="margin:0">
+      <div><h3>Paths (both 3D views)</h3><div class="chips"><label><input type="checkbox" id="tHead" checked> Racket head</label><label><input type="checkbox" id="tWr" checked> Wrist</label><label><input type="checkbox" id="tBall" checked> Ball</label><label title="Ball tracked between strokes: bounces before a serve, balls fed or picked up. Less certain than the stroke fits."><input type="checkbox" id="tSess" checked> Ball between strokes</label><label title="Balls in the air that are not the player's: hit from the far end of the court or from a neighbouring court. Drawn grey with a short fading trail, in the session replay only."><input type="checkbox" id="tOth" checked> Other balls</label><label title="Each hit ball is followed past the last frame the cameras track it (gravity, air drag and the fitted spin) to its first bounce. Drawn dashed, with a hollow ball and a yellow mark where it lands."><input type="checkbox" id="tExt" checked> Extrapolated flight</label><label><input type="checkbox" id="tPast" checked> Up to now only</label><label title="What each camera sees: lines from the camera to the corners of its image, drawn 4 m out. Hidden when strokes are lined up at the pelvis or contact point, where cameras have no single place."><input type="checkbox" id="tFrus" checked> Camera view cones</label><label title="A white footprint wherever a foot was set down, fading on the footprint timer."><input type="checkbox" id="tMarks" checked> Footprints</label><label title="Each hit's ball speed pops up beside the contact point at contact and fades on the speed timer."><input type="checkbox" id="tSpd" checked> Ball speed</label></div></div>
+      <div><h3>Path fade</h3><div class="thr"><input type="range" id="fadeP" min="0" max="100" step="1" value="33" aria-label="Path fade time"><output id="fadePOut">151 ms</output></div></div>
+      <div><h3>Footprint fade</h3><div class="thr"><input type="range" id="fadeF" min="0" max="100" step="1" value="20" aria-label="Footprint fade time"><output id="fadeFOut"></output></div></div>
+      <div><h3>Bounce fade</h3><div class="thr"><input type="range" id="fadeB" min="0" max="100" step="1" value="20" aria-label="Bounce fade time"><output id="fadeBOut"></output></div></div>
+      <div><h3>Speed fade</h3><div class="thr"><input type="range" id="fadeS" min="0" max="100" step="1" value="20" aria-label="Speed fade time"><output id="fadeSOut"></output></div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="head"><h2>Session replay</h2><p>Drag to rotate, scroll to zoom, right-drag to pan. Videos follow the same clock.</p></div>
+    <div class="row2">
+      <div class="stage" id="stage1"><div id="loading">Loading reconstruction…</div>
+        <div class="legend"><span><i style="background:#e9edf6"></i>body</span><span><i style="background:var(--sky)"></i>hitting arm</span><span><i style="background:var(--rack)"></i>racket</span><span><i style="background:var(--ball)"></i>ball</span></div>
+        <div class="hint">drag rotate · scroll zoom · right-drag pan</div></div>
+      <div class="vids">
+        <div class="vid"><video id="v91" src="cam91.mp4" muted playsinline preload="auto"></video><span class="tag">Camera 1 · right net post</span></div>
+        <div class="vid"><video id="v93" src="cam93.mp4" muted playsinline preload="auto"></video><span class="tag">Camera 2 · left net post</span></div>
+      </div>
+    </div>
+    <div class="transport">
+      <button class="primary" id="play">Play</button>
+      <div class="btns"><button id="prevS">◀ Stroke</button><button id="nextS">Stroke ▶</button>
+        <select id="rate" aria-label="Replay speed"><option value="0.1">0.1×</option><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1">1×</option><option value="2">2×</option><option value="4" selected>4×</option></select></div>
+      <div class="scrub"><div class="ticks" id="ticks"></div><input type="range" id="scrub" min="0" max="100" value="0" aria-label="Session position"></div>
+      <div class="readout" id="readout"></div>
+    </div>
+    <div class="opts"><label><input type="checkbox" id="follow" checked> Follow player</label><label><input type="checkbox" id="loop1" checked> Loop</label><span>Space play/pause · ← → step a frame</span></div>
+  </div>
+
+  <section class="card coach" id="coach" aria-labelledby="coachTitle">
+    <div class="co-head">
+      <div><h2 id="coachTitle">One serve, slowed down</h2><p class="co-say" id="coSay">Loading…</p></div>
+      <div class="seg" id="coPick" aria-label="Pick a serve"></div>
+    </div>
+    <div class="co-grid">
+      <div class="co-vid"><video id="coV" muted playsinline preload="auto" loop></video><span class="tag" id="coTag">Camera 1</span><span class="co-t" id="coT">contact</span></div>
+      <div class="stage co-3d" id="coStage"><div class="seg co-views" id="coViews"></div><div class="hint">drag to turn</div></div>
+      <div class="co-nums" id="coNums"></div>
+    </div>
+    <div class="co-bar">
+      <button class="primary" id="coPlay">Pause</button>
+      <div class="seg" id="coRate" aria-label="Playback speed"><button data-v="1" aria-pressed="false">Real speed</button><button data-v="0.25" aria-pressed="true">¼ speed</button><button data-v="0.1" aria-pressed="false">1/10</button></div>
+      <div class="seg" id="coCam" aria-label="Camera"><button data-v="91" aria-pressed="true">Camera 1</button><button data-v="93" aria-pressed="false">Camera 2</button></div>
+      <div class="co-scrub"><input type="range" id="coK" min="-56" max="28" step="0.25" value="0" aria-label="Time from contact"><div class="co-ticks" id="coTicks"></div></div>
+    </div>
+    <div class="co-phases" id="coPh"></div>
+    <p class="small" style="margin:0">Phases are found automatically from the 3D fit: toss when the ball leaves the hand, trophy at the deepest knee bend, racket drop where the racket head is lowest below the hitting shoulder, landing when the first foot comes down. Click one to stop there. Video: the real camera picture, cropped to the player.</p>
+  </section>
+  <div class="card">
+    <div class="head"><h2>Contact-aligned serves</h2><p id="labNote">Every serve lined up at ball contact, sampled at 4× the capture rate.</p></div>
+    <div class="ctrls">
+      <div><h3>Stroke</h3><div class="seg" id="kindSel"></div></div>
+      <div id="splitBox"><h3>Split serves by</h3><div class="seg" id="splits"><button data-v="side" aria-pressed="true">Deuce / ad</button><button data-v="net" aria-pressed="false">Net clearance halves</button><button data-v="speed" aria-pressed="false">Speed halves</button></div></div>
+      <div><h3>Groups shown</h3><div class="chips" id="groups"></div></div>
+      <div><h3>Position</h3><div class="seg" id="alignPos"><button data-v="pelvis" aria-pressed="false">Pelvis at contact</button><button data-v="contact" aria-pressed="false">Contact point</button><button data-v="court" aria-pressed="true">Court</button></div></div>
+      <div><h3>Camera views</h3><div class="chips"><label title="Draws the fitted body, feet, racket and ball over the camera crops, projected through each camera's calibration: where the drawing and the video disagree, the fit is off."><input type="checkbox" id="tOver" checked> Overlay the fit</label><label title="Every racket outline the segmentation model or SAM 2 tracking offered for that camera frame, minus those on the static background and SAM 2 masks spread onto the player. Filled orange: outlines the fit used (confident, near its racket head); thin outline only: ones it set aside. Fainter where a short gap of 1–5 frames is bridged by carrying the nearest outline across (the fitted racket then turns white). The racket fit uses the ones near its racket head."><input type="checkbox" id="tMask"> Racket mask</label></div></div>
+    </div>
+    <div class="lab" id="lab">
+      <div class="stage" id="stage2"><div class="legend" id="legend2"></div><div class="pick" id="pick" aria-label="Pick strokes"></div><div class="hint">drag rotate · scroll zoom · right-drag pan</div></div>
+      <div class="cams" id="cams"></div>
+    </div>
+    <div class="tl"><div class="btns"><button id="play2" class="primary">Pause</button><select id="rate2" aria-label="Swing playback speed"><option value="0.05">0.05×</option><option value="0.1">0.1×</option><option value="0.25" selected>0.25×</option><option value="0.5">0.5×</option><option value="1">1×</option></select><button id="toContact" title="Jump to ball contact">Contact</button></div><div class="kw"><i class="k0" id="kTick" title="Ball contact"></i><input type="range" id="k" min="-70" max="20" step="0.25" value="0" aria-label="Time relative to contact"><i class="kwin" id="kWin" title="The time window shown in every Time course chart"></i></div><output id="kOut">contact</output></div>
+  </div>
+
+  <div class="card">
+    <div class="head"><h2>Time course</h2><p><span id="timeNote">Milliseconds from contact.</span> Thin lines: individual strokes in their group colour. White: mean of those shown. Click a chart to move the swing slider. Near contact the racket is pinned by hand-labelled frames (−10 to +2 frames around each hit) and by the ball's rebound physics. The racket drop (about −250 to −100 ms) is the least certain phase: the racket is mostly hidden behind the player there. Shoulder–hip separation is measured as the twist about the trunk axis. From the trophy position into the racket drop it rests on camera 2 alone for the hips, which camera 1 then sees one behind the other, so it is the least certain body angle there.</p></div>
+    <div class="multi" id="multi"></div>
+  </div>
+
+  <div class="card">
+    <div class="head"><h2>Where the ball goes</h2><p>Top view. Each hit is followed as far as the cameras track it, then flown on with gravity, air drag and its fitted spin to the first bounce. The cameras see nothing past the net, so a bounce is good to about a metre in depth; each is called in or out from its best estimate, and also close when a line lies inside its shaded area or the ball passes within 5 cm of the net tape.</p></div>
+    <div class="ctrls">
+      <div><h3>Stroke</h3><div class="seg" id="lKind"></div></div>
+      <div id="lSplitBox"><h3>Split serves by</h3><div class="seg" id="lSplits"><button data-v="side" aria-pressed="true">Deuce / ad</button><button data-v="net" aria-pressed="false">Net clearance halves</button><button data-v="speed" aria-pressed="false">Speed halves</button></div></div>
+      <div><h3>Groups shown</h3><div class="chips" id="lGroups"></div></div>
+      <div><h3>Show</h3><div class="chips"><label><input type="checkbox" id="lFlight" checked> Flights</label><label><input type="checkbox" id="lHit" checked> Hit points</label><label><input type="checkbox" id="lBounce" checked> Bounces</label><label><input type="checkbox" id="lEll" checked> Group spread</label></div></div>
+    </div>
+    <div class="landg"><div><div class="landfig" id="landFig"></div><div class="lkey" id="lKey"></div></div><div class="lstat" id="landStats"></div></div>
+  </div>
+
+  <div class="bottom">
+    <div class="card">
+      <div class="head"><h2>Contact on the strings</h2></div>
+      <div class="strings" id="strings"></div>
+      <p class="small">Ball centre at contact on the HEAD Radical MP face (16×19, 630 cm²), seen from the receiver's side. Numbers match the table rows. Expect several cm of error: the racket is blurred at contact and only camera 1 sees it clearly.</p>
+    </div>
+    <div class="card">
+      <div class="head"><h2 id="tblTitle">Serves</h2><p>Click a row to jump the replay to it.</p></div>
+      <div class="scroll"><table><thead id="thead"></thead><tbody id="tbody"></tbody></table></div>
+    </div>
+  </div>
+
+  <section class="card" id="fwCard" aria-labelledby="fwTitle">
+    <div class="head"><h2 id="fwTitle">Footwork</h2><p id="fwLead">Where the feet are, and when they leave and meet the ground, through each stroke.</p></div>
+    <div class="fw-grid">
+      <div>
+        <div class="fw-ctl"><div class="seg" id="fwKeys"></div><div class="thr"><input type="range" id="fwT" min="-1500" max="800" step="13" value="0" aria-label="Time from contact"><output id="fwTOut">contact</output></div></div>
+        <div class="fwplot" id="fwPlot"></div>
+        <p class="small">Top view of both feet at the chosen moment: solid where the foot is planted, hollow while it is in the air; faint lines trace each foot over the whole stroke. Serves are drawn against the baseline, lined up on the front foot; groundstrokes are turned so the shot goes up the page, centred between the feet at contact.</p>
+      </div>
+      <div><div class="scroll"><table><thead id="fwHead"></thead><tbody id="fwBody"></tbody></table></div>
+        <p class="small">Serves: <i>Slide</i>, how far the back foot moves up before the jump; <i>Gap</i>, the closest the feet come; <i>In air</i>, both feet off the ground; <i>Feet up</i>, the lower foot's height at contact; <i>Hips up</i>, above their height at setup; <i>Lands</i>, the first foot down and how far inside the baseline. Groundstrokes: <i>Foot line</i>, the angle of the back-to-front foot line from the shot; <i>Steps</i>, feet lifted and set down 8 cm or more away in the last 1.5 s.</p>
+        <p class="small">Each foot is fitted as a rigid shape (heel, big toe, little toe) from both cameras. A foot counts as planted within 3.5 cm of its resting height and moving under 0.5 m/s. Times are to the nearest frame (26 ms). Stance for a right-hander: a forehand is open when the left foot sits beside the right rather than in front of it, a backhand when the right foot does; closed past the shot line, neutral within 15° of in front, semi-open from 30°, open past 60°.</p></div>
+    </div>
+  </section>
+
+  <section class="card wt" id="wt" aria-labelledby="wtTitle">
+    <div class="head"><h2 id="wtTitle">From pixels to 3D</h2><p>How two ordinary cameras become the serve you see above, step by step, on serve 1's real data. Arrow keys move between steps; scroll on a camera picture to zoom, drag to pan, double-click to reset.</p></div>
+    <div class="wt-nav" id="wtNav" role="tablist"></div>
+    <div class="wt-body"><div class="wt-fig" id="wtFig"></div><div class="wt-txt" id="wtTxt"></div></div>
+  </section>
+
+  <section class="card" id="hallCard" aria-labelledby="hallTitle">
+    <div class="head"><h2 id="hallTitle">The court, the hall and the cameras: now and planned</h2><p>A rough sketch to scale. Today's two cameras stand where their calibration puts them; the planned eight are the layout chosen in the Court Vision planning tool. The floor is shaded by how many cameras see a point 1 m above it. Drag to turn, right-drag to pan; click a camera to pick it.</p></div>
+    <div class="seg hall-set" id="hallSet"><button data-s="now" aria-pressed="true">Now · 2 cameras</button><button data-s="plan" aria-pressed="false">Planned · 8 cameras</button></div>
+    <div class="hall-grid">
+      <div class="hall-main"><div class="stage hall-3d" id="hallStage"><div class="seg co-views" id="hallViews"></div></div>
+        <div class="chips hall-chips"><label><input type="checkbox" id="hBeams" checked> Beams</label><label><input type="checkbox" id="hCones" checked> View cones</label><label><input type="checkbox" id="hHits" checked> Ball contacts</label><label><input type="checkbox" id="hCov" checked> Coverage</label></div>
+        <div class="hall-key" id="hallKey"><span>Seen by</span><span><i style="background:rgba(216,240,43,.2)"></i>1 camera</span><span><i style="background:rgba(216,240,43,.38)"></i>2</span><span><i style="background:rgba(216,240,43,.58)"></i>3 or more</span><span>(a point 1 m up; players hiding each other not counted)</span></div>
+        <div class="hall-low"><div><h3>Hall</h3><dl class="hall-dl"><dt>Beam over the net</dt><dd>10 m</dd><dt>Beam at each end wall</dt><dd>4.6 m</dd><dt>Beyond each baseline</dt><dd>≈ 6.0 m</dd><dt>Court</dt><dd>23.77 × 10.97 m</dd><dt>End wall to end wall</dt><dd>≈ 35.77 m</dd></dl></div>
+<p class="small" style="margin:0">Heights are to the underside of the beams; each beam runs the length of the hall in two straight slopes that meet over the net. The hall's width and the beam spacing are drawn roughly, as in the planning tool: open sides, beams over the centre line, both sidelines and one court width further out. Lime: the ball at contact in all 13 strokes (9 serves, 4 groundstrokes); one serve's body and racket for scale. Yellow outlines: where each camera's view meets the floor.</p></div></div>
+      <aside class="hall-side">
+        <p class="hall-say" id="hallSay"></p>
+        <div class="hall-cov" id="hallCov"></div>
+        <div><div class="seg two" id="hallCam"></div></div>
+        <figure style="margin:0"><div class="hall-pic"><img id="hallPic" alt="" loading="lazy"></div><figcaption class="hall-cap" id="hallPicCap"></figcaption></figure>
+        <dl class="hall-dl" id="hallCamDl"></dl>
+      </aside>
+    </div>
+  </section>
+  <div class="card notes">
+    <div class="head"><h2>How it was measured</h2></div>
+    <div class="cols">
+      <p><b>Cameras and clock.</b> Both cameras calibrated in court coordinates from the court lines, ~5,000 body-keypoint matches and the ball tosses (about 1 px reprojection). Court dimensions run to the outer edges of the 5 cm lines, so each traced line is matched half a width inside them. That matters for camera 2, whose nearest sideline is about a metre away, where 2.5 cm is 10–15 px. Camera 2 also uses pieces of the far service line and baseline seen through the glare, and its net: the far post (1.07 m) and the sagging net tape (0.914 m at the centre). Each camera has its own focal length and lens model. Camera 2's wide lens needs a third radial distortion term, and its lines are fitted right out to the image edge, where the net and the end of the alley line sit. The drawn net sits within about 10 px of the real one and the lines within 1–4 px. Each camera stands beside a net post that its video never shows, so that post must fall outside its picture: without it, camera 1, whose lines run along its view and barely fix how far along the court it sits, would drift about 25 cm past the net plane. A check the fit never used: a camera cable lies in loops on the floor beside the court, close to camera 2 and far off in camera 1. Dropped onto the floor through camera 2's calibration and viewed through camera 1's, it lands on the cable camera 1 sees, within a pixel. The hall itself adds one more constraint: the rows of ceiling skylights run straight across the court's width, so with lens distortion removed each row must lie on one straight line through that direction's vanishing point in each camera (22 lights in 7 rows in camera 1, 25 in 7 in camera 2; the windows on the side wall are left out, since they are not on the same lines). This pulls camera 2's distortion into line at the top of its picture, where there are no court lines: the far net post, which the fit never uses, is drawn within 15 px of the real one at its top and 10 px at its foot. The files say 30 fps; gravity says the true capture rate is <b>38.8 fps</b>, used for every speed and time. Camera 2 lags camera 1 by 18.77 frames.</p>
+      <p><b>Body.</b> Each joint is a smooth curve in time fitted directly to the 2D keypoints of both cameras at their true capture times, with a jerk penalty, constant bone lengths and soft joint limits (elbows fold no tighter than about 30° and knees 25°, knees hyperextend no more than 10°). After each serve the back leg kicks up behind the body, where camera 2 can't see it and both detectors guess a hanging leg: there camera 2's disagreeing leg points are down-weighted, the whole-body model's ankle is used wherever both cameras agree on it, and elsewhere the ankle is placed on camera 1's line of sight on the far side from the net (a bent knee puts the foot behind the player). At each ball contact the right wrist must be within racket reach of the ball (0.45–0.72 m), which holds the wrist where motion blur makes the keypoint detector lose it. The feet are measured: a whole-body pose model (RTMW) marks the big toe, little toe and heel in both cameras, and each foot is fitted as a rigid block with the ankle (heel 7.6 cm behind it, big toe 17 cm ahead) that can't go through the court. Foot points fit their detections to about 1 px. The cameras are 0.7 frames out of step, so together they sample twice as often as either. Bone lengths hold to under 1 cm. <b>Hips.</b> From the trophy position into the racket drop the server is side-on and the hip line points almost straight at camera 1, which then sees one hip behind the other, while camera 2 sees the player's back, where its keypoint model now and then names the hips the wrong way round. The fit used to follow it into a mirror-image pelvis (hips turned up to 180° against the shoulders, thighs crossed) in 7 of the 9 serves. Each camera's hip pair is now checked against where the shoulders, seen well by both cameras, put the hips, and read the other way round where that fits better, and the twist between shoulders and hips is held under about 65°, a limit that moves the hips, never the shoulders.</p>
+      <p><b>Higher frame rate.</b> Poses are drawn at 4× the capture rate (156 Hz) from those curves. That is model-based interpolation, not new information: near contact the racket moves about 80 cm between frames, so the exact path there is the smoothest one consistent with both views.</p>
+      <p><b>Racket.</b> A rigid model of the HEAD Radical MP (68.6 cm, elliptical 630 cm² head) is fitted in 6 degrees of freedom to racket masks in both views (from a segmentation model, and in camera 2, where it rarely finds the racket, from SAM 2 tracking seeded by the hand labels; outlines on the static hall are dropped first: subtracting a background image, the per-pixel median of 151 frames spread over the session, outlines with under 30% of their pixels changed go (posts, benches and window frames, even where the player partly covers them), as do SAM 2 masks that have spread onto the player. The fit then looks only at confident outlines (faint ones, often the whole player, can no longer hold the racket on a leg), and at any within a racket's reach of the hand, not only those near where the fit already is, so a fit that took the wrong path between two labels is pulled back; where a camera loses the racket for 1–5 frames while it moves slowly, the nearer outline is carried across the gap at a third of the weight, since a camera with no outline would otherwise push the racket to hide behind the player), held in the hand from the body fit (the butt cap stays within about 7 cm of the wrist throughout; before the toss of a serve, the head rests in front of the pelvis near hip height, the ready position; from the trophy position through the racket drop the head stays within 0.4 m of the hitting shoulder toward the net, since both cameras look along that direction and can't judge it), with the ball on the string plane at contact, and pulled onto the hand-labelled frames. Because the racket looks identical after a half-turn about its handle, rotation is capped at a physical rate (no faster than about 4,700°/s) and its changes kept smooth (angular acceleration is penalised, not speed, so the fast turn-over after contact is not flattened), and at contact the racket must explain the ball: using Rod Cross's ball–string measurements, the ball's speed relative to the moving strings reverses across the string bed with a restitution of about 0.3 (near the tip) to 0.5 (near the throat) and is cut to about 60% along it when the ball grips, so the face angle and the racket's own velocity at contact are fitted together. Where no racket is detected, the racket may only be hidden behind the player, and head points marked not visible before contact are held behind the body (a hidden butt is taken as covered by the hand, and after contact as motion blur). Camera 2 is out of focus, so its racket outline is softer and face angles lean mostly on camera 1.</p>
+      <p><b>Hand-labelled frames.</b> Where the detectors fail, frames are marked by hand in a labelling tool: racket tip, throat, butt and the two sides of the hoop; the ball; the right wrist and elbow, left wrist, nose, both knees and both ankles. Any point can instead be marked <i>not visible</i>. So far 482 frames are done (206 from camera 1, 276 from camera 2), 417 of them inside the 13 strokes and 65 between strokes. Frames are chosen where they help most: where a stroke departs from the player's usual swing (the racket direction more than about 35° from the other serves at the same moment), and where camera 2 finds no racket outline. Labels are not averaged in afterwards. Each one becomes an extra term in the same fit as everything else, measured in pixels in the camera it was marked in, at that camera's true capture time. <b>Body:</b> a labelled joint replaces the detector's keypoint for that joint in that frame and pulls the joint's 3D curve with a quadratic penalty (5 px standard deviation), so even a 30 px miss keeps pulling. A label from one camera fixes the joint only along that camera's line of sight: the other camera, constant bone lengths and smoothness set its depth, and the smooth curve carries the correction into neighbouring frames. Labelled wrists then set the hand that holds the racket. <b>Racket:</b> tip, throat and butt are matched to those points on the racket model. The two hoop sides are the ends of the head's widest line across the face; they are matched to the model's two widest points as a pair, in either order, because the face looks the same flipped (a single marked side goes to whichever model side is nearer). They are what fix the racket's roll about its handle, which the tip–throat–butt line can't. In a labelled frame the labels and the segmentation outline both enter the fit: the model's outline is compared with the mask in both directions (robust, 5 px), and each label with its model point (robust at 3 px, 8 times the weight, plus a small quadratic tail so a large miss keeps pulling). A label therefore outweighs the outline where they disagree, for example when the mask also takes in the forearm or a motion smear. The segmenter does not see the labels, and in camera 2 it almost never finds the racket (dark frame against the dark back wall). There a second model, SAM 2, tracks the racket through the video for up to 8 frames either side of each labelled frame, prompted with the labelled tip, throat and hoop sides (and the elbow and other wrist as not-racket). Those masks run a little large, often taking in part of the hand, so they count for two thirds of a confident segmenter mask, and only where the segmenter found nothing. A head point marked not visible before contact must lie behind the player as seen from that camera. A hidden butt carries no information (the hand covers it), and after contact a missing head is motion blur. Between strokes the same terms drive the gap fit. <b>Ball:</b> ball labels are not used by the ball fits. They are kept back to check them (0.9 px median error). The racket fit is checked the same way: refitted with every other labelled frame left out, the racket tip lands <span class="chkH">3.7</span> px from the labels it never saw (median, both cameras; the tracked masks it uses were still seeded from all labels). At labels the fit does use, the error is about <span class="chkA">1.4</span> px, so the labels carry much of the accuracy and the in-between frames are good to about <span class="chkH">3.7</span> px. Against the racket masks, which cover every frame, the fitted head sits a median <span class="chkM">3.2</span> px from the outline's centre, and <span class="chkM20">4.0</span>% of frames are more than 20 px apart; each rebuild queues the worst of those for labelling.</p>
+      <p><b>Ball and net.</b> Through the whole session the ball is tracked wherever both cameras see it moving: short free flights (gravity and air drag) are fitted to motion detections in both views and joined at bounces, so the bouncing before each serve is there. A ball held still in the hand is not detected, so it disappears while held. Detections must be ball-yellow and must not move with a foot, knee, hip, shoulder or the head, nor lie on a shin or shoe or ride along with it, nor stay within a racket's length of the hitting wrist (the moving strings light up like a ball), which removes most false tracks, and a short flight seen in only a few detections beside either hand is dropped (the racket swinging in the hand while walking). The remaining between-stroke tracks can be hidden with the Ball between strokes toggle. More than one ball can be in the air: balls hit from the far end of the court cross both views. Each stretch of time is searched for up to three balls, and pieces of the same flight are joined. A flight that comes near the player (within 0.6 m of his body or 1.2 m of his racket hand, his toss, or within 2.5 m of his hand during a stroke) is his; the rest are drawn as grey <i>Other balls</i> in the session replay and are not used for anything measured. Around each stroke, dedicated fits take over. The toss is a free-fall fit to both views. After contact a gravity-and-drag path is fitted to 8–19 detections. Neither camera sees the net crossing, so clearance comes from the fitted path.</p>
+      <p><b>Spin and the unseen half of each flight.</b> After contact each ball is followed in both cameras for as long as they track it, usually to about the net (0.25–0.5 s), and fitted with gravity, air drag and Magnus lift from spin, with lift and drag coefficients from wind-tunnel and flight measurements of tennis balls (Watts &amp; Ferrer 1987; Cross &amp; Lindsey 2014). Past the last tracked frame the same model flies the ball on to its first bounce: dashed paths, a hollow ball, and a yellow mark where it lands (toggle <i>Extrapolated flight</i>). Topspin turns about the horizontal axis across the flight, sidespin about the vertical (+ curves left as the hitter sees it); spin about the flight direction exerts no force and can't be measured. Spin is pinned down only where the tracked flight visibly bends; where it doesn't, its error bar is wide. The ± values in the table are one standard deviation of the fit. Each bounce rests on 6–16 m of flight the cameras don't see, so its uncertainty was tested: refitting every flight on only the first half of its tracked frames moves the bounce by 1.15 m RMS along the flight and 0.28 m across it, three times the fit's own error bars. The shaded ellipses include that tested error, and a bounce with a line inside its 1 SD, or a ball passing within 5 cm of the net tape (it may have clipped it), is flagged <i>close</i> on top of its best-estimate call. The test also shows a lean: dropping the frames nearest the net brings bounces 0.4–0.6 m shorter on average, and near the net the balls sit at the edge of each camera's picture, where the lens model is least reliable. There is no sound in the recordings to time the bounces.</p>
+      <p><b>Groundstrokes.</b> Three forehands and one backhand slice, hit while warming up returns, were found from bursts of hitting-hand speed and checked by eye (a racket stop at 1:58, where the player only catches the ball before serving, is left out). Near contact the motion detector fires on the racket, arm and the other player's balls, so the ball is found with a colour filter and by requiring the incoming and outgoing paths to meet at the fitted racket head. That works for all four (about 1 px fit). Before contact the incoming ball bounces on the hitter's side: a second arc, seen by both cameras, carries it back through that bounce to where the cameras first pick it up. Face aim is measured against the line down the court.</p>
+      <p><b>Averaged views.</b> Each stroke is cropped to the same 3.2 m square around the hips at contact, so frames from both court sides line up. Each column is the pixel-wise mean of one group.</p>
+    </div>
+  </div>
+</div></section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const CW=10.97,CL=23.77,AL=1.372,NETY=11.885,SERV=NETY-6.40,HC=0.5135,HA=0.1725,HB=0.1325;
+const CAMS=[{c:[12.36,11.85,0.86],d:[-0.63,-0.775,0.048],fr:[[-0.15,-0.888,0.435],[-0.889,-0.291,0.353],[-0.863,-0.356,-0.359],[-0.123,-0.953,-0.277]]},
+  {c:[-1.02,11.55,0.78],d:[0.736,-0.673,-0.078],fr:[[0.916,-0.102,0.388],[0.156,-0.927,0.34],[0.133,-0.857,-0.499],[0.892,-0.031,-0.45]]}];  /* fr: image-corner rays (TL, TR, BR, BL) */
+const CAMC=0x8a93a8,FRUSL=4;   /* subtle grey markers; view cones drawn 4 m deep */
+const EDGES=[[5,7],[7,9],[6,8],[8,10],[5,6],[5,11],[6,12],[11,12],[11,13],[13,15],[12,14],[14,16],[0,5],[0,6],[15,19],[19,18],[18,17],[17,15],[16,22],[22,21],[21,20],[20,16]];
+/* feet: measured (whole-body keypoints in both cameras, fitted as a rigid foot): 17 L big toe, 18 L little toe, 19 L heel,
+   20-22 the same for the right foot. Drawn as an outline ankle - heel - little toe - big toe - ankle. */
+let feet=null;
+const jt=(get,a)=>get(a);
+const HIT=new Set([6,8,10]);
+const $=id=>document.getElementById(id);
+// yellow is reserved for the ball and orange for the racket; groups colour only the skeleton
+const BALLC=0xd8f02b,RACKC=0xff9440;
+const GPAL=['#86aaf7','#c38cff','#5fd4b0','#ff7eb6','#9be15d','#7f8cff','#4dd0e1','#e9edf6'];
+const KINDS=[['serve','Serves'],['forehand','Forehands'],['backhand slice','Backhand slice']];
+const SPLITS={side:{lab:['Deuce','Ad'],f:s=>s.side==='deuce'?0:1},net:{lab:null,f:s=>netHalf(s)},speed:{lab:null,f:s=>speedHalf(s)}};
+const WIN=[-900,300];   // ms from contact: one window shared by every time-course chart, marked under the swing slider
+const METRICS=[['ball','Ball speed','km/h',-900,300],['head','Racket head speed','m/s',-400,200],['wrist','Wrist speed','m/s',-600,300],['tilt','Face tilt','° open',-400,200],['aim','Face aim','° right of target',-400,200],['elbow','Elbow angle','°',-900,300],['knee','Knee flexion','°',-900,300],['sep','Shoulder–hip separation','°',-600,300],['pelvis','Pelvis rise','cm',-900,300]];
+let D,T,LAG,FPS,body,rk,ball,serves,AK0,AN,AST;
+const f32=(a,s=1000)=>{const f=new Float32Array(a.length);for(let i=0;i<a.length;i++)f[i]=a[i]==null?NaN:a[i]/s;return f};
+const P=(arr,i,st=3,o=0)=>[arr[i*st+o],arr[i*st+o+1],arr[i*st+o+2]];
+const ok=p=>p&&isFinite(p[0]);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const V=a=>new THREE.Vector3(...a);
+
+/* ---------- scene pieces ---------- */
+function makeRenderer(el){const r=new THREE.WebGLRenderer({antialias:true});r.setPixelRatio(Math.min(devicePixelRatio,2));el.appendChild(r.domElement);return r}
+function court(scene,full){
+  const g=new THREE.Group(),yE=full?CL:NETY;
+  const apron=new THREE.Mesh(new THREE.PlaneGeometry(CW+12,yE+12.5),new THREE.MeshBasicMaterial({color:0x182139}));apron.position.set(CW/2,yE/2,-0.01);g.add(apron);
+  const blue=new THREE.Mesh(new THREE.PlaneGeometry(CW,yE),new THREE.MeshBasicMaterial({color:0x22305a}));blue.position.set(CW/2,yE/2,-0.005);g.add(blue);
+  const lm=new THREE.MeshBasicMaterial({color:0x6d7ca3});
+  const L=(a,b,w=0.05)=>{const dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy);const m=new THREE.Mesh(new THREE.PlaneGeometry(len,w),lm);m.position.set((a[0]+b[0])/2,(a[1]+b[1])/2,0.001);m.rotation.z=Math.atan2(dy,dx);g.add(m)};
+  L([0,0],[CW,0]);L([0,0],[0,yE]);L([CW,0],[CW,yE]);L([AL,0],[AL,yE]);L([CW-AL,0],[CW-AL,yE]);
+  L([AL,SERV],[CW-AL,SERV]);L([CW/2,SERV],[CW/2,full?CL-SERV:NETY]);L([CW/2,0],[CW/2,0.15]);
+  if(full){L([0,CL],[CW,CL]);L([AL,CL-SERV],[CW-AL,CL-SERV]);L([CW/2,CL],[CW/2,CL-.15])}
+  const net=new THREE.Mesh(new THREE.PlaneGeometry(CW+1.83,1),new THREE.MeshBasicMaterial({color:0x0b0f1a,transparent:true,opacity:.5,side:THREE.DoubleSide}));
+  net.rotation.x=Math.PI/2;net.position.set(CW/2,NETY,0.5);net.scale.y=0.95;g.add(net);
+  g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([V([-0.914,NETY,1.07]),V([CW/2,NETY,0.914]),V([CW+0.914,NETY,1.07])]),new THREE.LineBasicMaterial({color:0xa4afca})));
+  for(const x of [-0.914,CW+0.914]){const p=new THREE.Mesh(new THREE.CylinderGeometry(.04,.04,1.07,10),new THREE.MeshBasicMaterial({color:0xa4afca}));p.rotation.x=Math.PI/2;p.position.set(x,NETY,.535);g.add(p)}
+  scene.add(g);return g}
+function camMarkers(scene){const g=new THREE.Group(),fg=new THREE.Group();fg.name='frus';
+  for(const c of CAMS){const m=new THREE.Mesh(new THREE.ConeGeometry(.16,.36,4),new THREE.MeshBasicMaterial({color:CAMC,transparent:true,opacity:.75}));m.position.set(...c.c);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,-1,0),V(c.d).normalize());g.add(m);
+    const o=V(c.c),q=c.fr.map(d=>V(d).multiplyScalar(FRUSL).add(o)),pts=[];for(let k=0;k<4;k++){pts.push(o,q[k],q[k],q[(k+1)%4])}
+    fg.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:CAMC,transparent:true,opacity:.45})))}
+  fg.visible=!!($('tFrus')&&$('tFrus').checked);g.add(fg);scene.add(g);return g}
+function lights(scene){scene.add(new THREE.HemisphereLight(0xffffff,0x334466,1.0));const d=new THREE.DirectionalLight(0xffffff,.6);d.position.set(5,-5,10);scene.add(d)}
+const UP=new THREE.Vector3(0,1,0),tmpV=new THREE.Vector3();
+function placeBone(m,a,b){if(!ok(a)||!ok(b)){m.visible=false;return}m.visible=true;const A=V(a);tmpV.subVectors(V(b),A);const len=tmpV.length();m.position.copy(A).addScaledVector(tmpV,.5);m.quaternion.setFromUnitVectors(UP,tmpV.normalize());m.scale.set(1,len,1)}
+function racketObj(color){const g=new THREE.Group(),pts=[];for(let i=0;i<=48;i++){const a=i/48*Math.PI*2;pts.push(new THREE.Vector3(Math.cos(a)*HB,Math.sin(a)*HA,0))}
+  g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color})));
+  const face=new THREE.Mesh(new THREE.CircleGeometry(1,40),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.22,side:THREE.DoubleSide,depthWrite:false}));face.scale.set(.123,.163,1);g.add(face);
+  g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([V([0,-HA,0]),V([0,-HC,0])]),new THREE.LineBasicMaterial({color})));
+  g.userData.mats=[g.children[0].material,face.material,g.children[2].material];return g}
+// butt, tip, ex -> hoop pose; without ex the face is turned toward the direction of travel
+function placeRacket(g,butt,tip,ex,vel){if(!ok(butt)||!ok(tip)){g.visible=false;return}g.visible=true;
+  const B=V(butt),ey=V(tip).sub(B).normalize();let x;
+  if(ok(ex)){x=V(ex);x.addScaledVector(ey,-x.dot(ey)).normalize()}
+  else{let n=V(ok(vel)?vel:[0,1,0]);n.addScaledVector(ey,-n.dot(ey));if(n.length()<1e-3)n.set(0,1,0);n.normalize();x=new THREE.Vector3().crossVectors(ey,n)}
+  const z=new THREE.Vector3().crossVectors(x,ey);g.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(x,ey,z));g.position.copy(B).addScaledVector(ey,HC)}
+function size(r,c,el){const w=el.clientWidth,h=el.clientHeight;r.setSize(w,h,false);c.aspect=w/h;c.updateProjectionMatrix()}
+
+/* ---------- viewer 1: session replay ---------- */
+let r1,s1,cam1,ctl1,skel1,racket1,ball1,paths1,frame=0,fpos=0,playing=false,last=0,ballAll,ballStroke;
+function setSess(){ball=$('tSess').checked?ballAll:ballStroke;if(!paths1)return;s1.remove(paths1.ball,paths1.ballx);[paths1.ball,paths1.ballx]=ballPair(i=>P(ball,i),i=>XT[i]===1,T,0,1);s1.add(paths1.ball,paths1.ballx);draw1(frame)}
+const v91=$('v91'),v93=$('v93');
+function initViewer(){
+  const el=$('stage1');r1=makeRenderer(el);s1=new THREE.Scene();s1.background=new THREE.Color(0x131a2e);lights(s1);court(s1,true);s1.userData.cams=camMarkers(s1);
+  cam1=new THREE.PerspectiveCamera(45,1,0.05,200);cam1.up.set(0,0,1);cam1.position.set(9.5,-4.5,3.0);
+  ctl1=new THREE.OrbitControls(cam1,r1.domElement);ctl1.target.set(5,0.5,1.3);ctl1.enableDamping=true;
+  const sg=new THREE.BufferGeometry(),cols=[];sg.setAttribute('position',new THREE.BufferAttribute(new Float32Array(EDGES.length*6),3));
+  EDGES.forEach(([a,b])=>{const c=HIT.has(a)&&HIT.has(b)?[0.53,0.67,0.97]:[0.91,0.93,0.96];cols.push(...c,...c)});sg.setAttribute('color',new THREE.Float32BufferAttribute(cols,3));
+  skel1=new THREE.LineSegments(sg,new THREE.LineBasicMaterial({vertexColors:true}));skel1.frustumCulled=false;s1.add(skel1);
+  racket1=racketObj(RACKC);s1.add(racket1);
+  ball1=new THREE.Mesh(new THREE.SphereGeometry(.05,16,12),new THREE.MeshBasicMaterial({color:BALLC}));s1.add(ball1);
+  othMk=[0,1,2].map(()=>{const m=new THREE.Mesh(new THREE.SphereGeometry(.055,14,10),new THREE.MeshBasicMaterial({color:0xc9ccbb}));m.visible=false;s1.add(m);return m});
+  {const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(OTN*6),3));g.setAttribute('color',new THREE.BufferAttribute(new Float32Array(OTN*6),3));
+   othTrail=new THREE.LineSegments(g,new THREE.LineBasicMaterial({vertexColors:true}));othTrail.frustumCulled=false;othTrail.geometry.setDrawRange(0,0);s1.add(othTrail)}
+  paths1={head:pathLine(headC,T,0,1),wr:pathLine(i=>P(body,i*17+10),T,0,1),};[paths1.ball,paths1.ballx]=ballPair(i=>P(ball,i),i=>XT[i]===1,T,0,1);
+  paths1.head.material.uniforms.col.value.set(RACKC);paths1.wr.material.uniforms.col.value.set(0x86aaf7);paths1.ball.material.uniforms.col.value.set(BALLC);
+  Object.values(paths1).forEach(l=>s1.add(l));
+  buildMarks();buildLand1();buildSpeed1();
+  const ro1=new ResizeObserver(()=>size(r1,cam1,el));ro1.observe(el);size(r1,cam1,el)}
+/* footprints (top card): one shoe-sole print where a foot is set down flat and still at a new spot (heel and toe on the floor,
+   moving < 0.4 m/s for 3 frames, > 12 cm from that foot's last print). They fade on their own timer (Footprint fade slider). */
+let marks1=[],othMk=[],OTH=new Map(),othTrail=null,CHK=null;
+function fillChk(c){if(!c)return;CHK=c;const put=(cl,v)=>{if(v!=null)document.querySelectorAll('.'+cl).forEach(e=>e.textContent=v)};
+  put('chkH',c.held&&c.held.tip&&c.held.tip[0].toFixed(1));put('chkA',c.all&&c.all.tip&&c.all.tip[0].toFixed(1));
+  put('chkM',c.agree&&c.agree.median.toFixed(1));put('chkM20',c.agree&&String(c.agree.over20))}
+/* other balls' trails: the last OTK frames, each position joined to the nearest one a frame earlier (within 1.2 m), fading
+   from the ball's grey into the background with age */
+const OTK=14,OTN=OTK*3,OTBG=[0x13/255,0x1a/255,0x2e/255],OTFG=[0xc9/255,0xcc/255,0xbb/255],otMix=a=>OTBG.map((b,i)=>b+(OTFG[i]-b)*a);
+function drawOthTrail(t,on){if(!othTrail)return;const pa=othTrail.geometry.attributes.position.array,ca=othTrail.geometry.attributes.color.array;let n=0;
+  if(on){const f0=Math.round(t);for(let k=0;k<OTK&&n<OTN;k++){const A=OTH.get(f0-k),B=OTH.get(f0-k-1);if(!A||!B)continue;
+    for(let q=0;q+2<A.length&&n<OTN;q+=3){let bd=1.2,bj=-1;for(let r=0;r+2<B.length;r+=3){const d=Math.hypot(A[q]-B[r],A[q+1]-B[r+1],A[q+2]-B[r+2]);if(d<bd){bd=d;bj=r}}
+      if(bj<0)continue;pa.set([A[q],A[q+1],A[q+2],B[bj],B[bj+1],B[bj+2]],n*6);ca.set([...otMix(1-k/OTK),...otMix(1-(k+1)/OTK)],n*6);n++}}}
+  othTrail.geometry.setDrawRange(0,n*2);othTrail.geometry.attributes.position.needsUpdate=true;othTrail.geometry.attributes.color.needsUpdate=true}
+function soleGeo(left){   // sole outline, heel at x=-0.14, toe at +0.14 (m); lateral side wider through the arch
+  const S=[0,.04,.1,.2,.35,.5,.65,.75,.85,.93,.98,1],LAT=[0,.022,.032,.036,.038,.04,.046,.048,.045,.034,.018,0],MED=[0,.022,.032,.034,.026,.022,.04,.05,.048,.038,.02,0];
+  const sg=left?1:-1,X=s=>-0.14+0.28*s,sh=new THREE.Shape();sh.moveTo(X(0),0);
+  sh.splineThru(S.slice(1).map((s,i)=>new THREE.Vector2(X(s),sg*LAT[i+1])));
+  sh.splineThru(S.slice(0,-1).reverse().map((s,i)=>new THREE.Vector2(X(s),-sg*MED[S.length-2-i])));
+  return new THREE.ShapeGeometry(sh,6)}
+function buildMarks(){
+  const g=new THREE.Group(),GEO=[soleGeo(true),soleGeo(false)];
+  if(feet)for(let f=0;f<2;f++){let cur=null,gap=0,run=0;
+    for(let t=1;t<T;t++){const toe=P(feet,t*6+f*3),heel=P(feet,t*6+f*3+2),pt=P(feet,(t-1)*6+f*3),ph=P(feet,(t-1)*6+f*3+2);let pl=false,c=null;
+      if(ok(toe)&&ok(heel)&&ok(pt)&&ok(ph)&&heel[2]<0.08&&toe[2]<0.05){c=[(toe[0]+heel[0])/2,(toe[1]+heel[1])/2];pl=Math.hypot(c[0]-(pt[0]+ph[0])/2,c[1]-(pt[1]+ph[1])/2)*FPS<0.4}
+      run=pl?run+1:0;
+      if(pl&&run>=3){if(!cur||Math.hypot(c[0]-cur[0],c[1]-cur[1])>0.12){cur=c;
+          const m=new THREE.Mesh(GEO[f],new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0,depthWrite:false}));
+          m.position.set(c[0],c[1],0.006);m.rotation.z=Math.atan2(toe[1]-heel[1],toe[0]-heel[0]);m.renderOrder=2;m.visible=false;m.userData={t0:t-2};g.add(m);marks1.push(m)}gap=0}
+      else if(!pl&&++gap>3)cur=null}}
+  s1.add(g)}
+/* landing rings: where each extrapolated flight first reaches the ground; they fade on the footprint timer */
+let land1=[],D_src='',D_meta=null;
+/* bounce marks (session replay): a translucent ball-yellow spot wherever the ball meets the court, on either side of the net,
+   fading on the same timer as the footprints (Mark fade).
+   Tracked bounces are the low points of the tracked ball (lowest frame, falling into it and rising out of it); the first bounce
+   of every hit ball after the cameras lose it comes from the flight model (shown only with Extrapolated flight on). */
+function buildLand1(){const geo=new THREE.CircleGeometry(.065,28),src=D_src||'';
+  const mk=(x,y,t0,ext,sess)=>{const m=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:BALLC,transparent:true,opacity:ext?.38:.5,depthWrite:false,side:THREE.DoubleSide}));
+    m.position.set(x,y,0.006+0.0004*(land1.length%8));m.userData={t0,ext,sess,a0:ext?.38:.5};m.visible=false;m.renderOrder=3;s1.add(m);land1.push(m)};
+  let lastB=-99;
+  for(let t=3;t<T-3;t++){if(XT&&XT[t]===1)continue;const b=P(ballAll,t);if(!ok(b)||b[2]>0.2)continue;
+    const p=P(ballAll,t-1),n=P(ballAll,t+1),a=P(ballAll,t-3),c=P(ballAll,t+3);
+    if(!ok(p)||!ok(n)||!ok(a)||!ok(c)||b[2]>p[2]||b[2]>n[2]||a[2]-b[2]<0.12||c[2]-b[2]<0.08||t-lastB<5)continue;
+    lastB=t;mk(b[0],b[1],t,false,src[t]==='1')}
+  serves.forEach(s=>{if(s.land)mk(s.land[0],s.land[1],s.contact+s.land_rel,true,false)});$('stage1').dataset.bounces=land1.length}
+function drawLand1(t){const on=$('tBall').checked,x=$('tExt').checked,se=$('tSess').checked;
+  for(const m of land1){const u=m.userData,age=t-u.t0,a=on&&age>=0&&(!u.ext||x)&&(!u.sess||se)?u.a0*Math.exp(-age/state.btau):0;m.visible=a>0.01;if(m.visible)m.material.opacity=a}}
+/* serve speed (session replay): written flat on the court just in front of the server's feet at contact, upright for
+   someone standing behind the server and facing the net, in ball yellow; appears at contact, fades on the mark timer */
+let spd1=[];
+function buildSpeed1(){const st=$('stage1');
+  spd1=serves.filter(s=>isFinite(s.speed_kmh)&&s.hit&&isFinite(s.hit[0])).map(s=>{const el=document.createElement('div');el.className='pop';el.hidden=true;
+    el.innerHTML=`<b>${Math.round(s.speed_kmh)}</b><span>km/h</span>`;st.appendChild(el);return{el,t0:s.contact,hit:new THREE.Vector3(...s.hit),w:0,h:0}})}
+const _v=new THREE.Vector3();
+function scr(p,W,H){_v.set(p[0],p[1],p[2]).project(cam1);return _v.z<1?[(_v.x+1)/2*W,(1-_v.y)/2*H]:null}
+function drawSpeed1(t){const on=$('tSpd').checked,st=$('stage1'),W=st.clientWidth,H=st.clientHeight;
+  for(const m of spd1){const age=(t-m.t0)/FPS,a=on&&age>=0?Math.exp(-age*FPS/state.stau):0;
+    if(age<0)m.anchor=null;                                   // scrubbed back before contact: it will spawn again
+    if(a<0.02){m.el.hidden=true;continue}
+    m.el.hidden=false;if(!m.w){m.w=m.el.offsetWidth;m.h=m.el.offsetHeight}
+    if(!m.anchor){                                            // spawn: pick a spot once, clear of the body and of the racket's whole follow-through,
+      const c=scr([m.hit.x,m.hit.y,m.hit.z],W,H);if(!c){m.el.hidden=true;continue}   // then pin it in 3D at the contact point's depth
+      const box=[1e9,1e9,-1e9,-1e9],add=p=>{if(!ok(p))return;const q=scr(p,W,H);if(q){box[0]=Math.min(box[0],q[0]);box[1]=Math.min(box[1],q[1]);box[2]=Math.max(box[2],q[0]);box[3]=Math.max(box[3],q[1])}};
+      for(const dt of[0,4,8])for(let jj=0;jj<17;jj++)add(LPj(body,m.t0+dt,17,jj));
+      for(let dt=0;dt<=14;dt+=2){add(rkT(m.t0+dt));add(rkB(m.t0+dt))}
+      box[0]-=10;box[1]-=14;box[2]+=10;box[3]+=6;
+      const cx=(box[0]+box[2])/2,cy=(box[1]+box[3])/2;let d=[c[0]-cx,c[1]-cy-0.25*(box[3]-box[1])],n=Math.hypot(...d)||1;d=[d[0]/n,d[1]/n];
+      let r=18,x,y;const hit=()=>x+m.w/2>box[0]&&x-m.w/2<box[2]&&y+m.h/2>box[1]&&y-m.h/2<box[3];
+      do{x=c[0]+d[0]*(r+Math.abs(d[0])*m.w/2);y=c[1]+d[1]*(r+Math.abs(d[1])*m.h/2);r+=12}while(hit()&&r<400);
+      const zn=_v.set(m.hit.x,m.hit.y,m.hit.z).project(cam1).z;m.anchor=new THREE.Vector3(x/W*2-1,1-y/H*2,zn).unproject(cam1)}
+    const rise=0.3*(1-Math.exp(-age/0.6)),q=scr([m.anchor.x,m.anchor.y,m.anchor.z+rise],W,H);if(!q){m.el.hidden=true;continue}
+    const sc=age<0.1?0.55+age/0.1*0.6:1+0.15*Math.exp(-(age-0.1)/0.08);
+    m.el.style.opacity=Math.min(1,a).toFixed(3);m.el.style.transform=`translate(${(q[0]-m.w/2).toFixed(1)}px,${(q[1]-m.h/2).toFixed(1)}px) scale(${sc.toFixed(3)})`}}
+function drawMarks(t){const on=$('tMarks').checked;
+  for(const m of marks1){const age=t-m.userData.t0,a=on&&age>=0?0.6*Math.exp(-age/state.ftau):0;m.visible=a>0.01;if(m.visible)m.material.opacity=a}}
+const LP=(arr,t,st,o)=>{const i=Math.floor(t),f=t-i;const a=P(arr,i,st,o);if(f<1e-3)return a;const b=P(arr,i+1,st,o);if(!ok(a))return f>.5?b:a;if(!ok(b))return f<.5?a:b;return[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f,a[2]+(b[2]-a[2])*f]};
+const LPj=(arr,t,n,j)=>{const i=Math.floor(t),f=t-i;const a=P(arr,i*n+j);if(f<1e-3)return a;const b=P(arr,(i+1)*n+j);if(!ok(a))return f>.5?b:a;if(!ok(b))return f<.5?a:b;return[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f,a[2]+(b[2]-a[2])*f]};
+const rkB=t=>LP(rk,t,9,0),rkT=t=>LP(rk,t,9,3),rkX=t=>{const i=Math.floor(t),f=t-i,a=P(rk,i,9,6);if(f<1e-3||!ok(a))return a;const b=P(rk,i+1,9,6);if(!ok(b))return a;const sg=a[0]*b[0]+a[1]*b[1]+a[2]*b[2]<0?-1:1;
+  const x=[a[0]+(sg*b[0]-a[0])*f,a[1]+(sg*b[1]-a[1])*f,a[2]+(sg*b[2]-a[2])*f],n=Math.hypot(...x)||1;return[x[0]/n,x[1]/n,x[2]/n]};
+const headC=t=>{const b=rkB(t),p=rkT(t);if(!ok(b)||!ok(p))return[NaN,NaN,NaN];const d=Math.hypot(p[0]-b[0],p[1]-b[1],p[2]-b[2]);return b.map((v,i)=>v+(p[i]-v)*HC/d)};
+function draw1(t){
+  const J=j=>j<17?LPj(body,t,17,j):(feet?LPj(feet,t,6,j-17):[NaN,NaN,NaN]);
+  const sa=skel1.geometry.attributes.position.array;EDGES.forEach(([a,b],e)=>{const p=jt(J,a),q=jt(J,b);if(ok(p)&&ok(q)){sa.set(p,e*6);sa.set(q,e*6+3)}else sa.fill(0,e*6,e*6+6)});skel1.geometry.attributes.position.needsUpdate=true;
+  const pv=t>0?rkT(t-1):null,nv=t<T-1?rkT(t+1):null;
+  placeRacket(racket1,rkB(t),rkT(t),rkX(t),ok(pv)&&ok(nv)?[nv[0]-pv[0],nv[1]-pv[1],nv[2]-pv[2]]:null);
+  const b=LP(ball,t,3,0),bx=XT&&XT[Math.round(t)]===1;ball1.visible=ok(b)&&!(bx&&!$('tExt').checked);ball1.material.wireframe=!!bx;if(ok(b))ball1.position.set(...b);drawLand1(t);
+  const ob=$('tOth').checked&&$('tBall').checked?OTH.get(Math.round(t)):null;othMk.forEach((m,q)=>{const on=!!ob&&ob.length>=3*q+3;m.visible=on;if(on)m.position.set(ob[3*q],ob[3*q+1],ob[3*q+2])});drawOthTrail(t,$('tOth').checked&&$('tBall').checked);
+  setPaths(paths1,t,null);drawMarks(t);drawSpeed1(t);draw1.t=t;draw1.J=J;
+  if($('follow').checked){const h=[(J(11)[0]+J(12)[0])/2,(J(11)[1]+J(12)[1])/2];if(isFinite(h[0])){const d=new THREE.Vector3(h[0],h[1],1.2).sub(ctl1.target).multiplyScalar(.08);ctl1.target.add(d);cam1.position.add(d)}}}
+const fmt=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}.${Math.floor((s%1)*10)}`;
+function readout(t){const s=serves.reduce((b,x)=>Math.abs(x.contact-t)<Math.abs(b.contact-t)?x:b);const dt=(t-s.contact)/FPS;
+  $('readout').innerHTML=`<div><b>${fmt(t/30)}</b> · frame ${t}</div><div>${Math.abs(dt)<2?`${s.kind==='serve'?'serve '+(serves.filter(x=>x.kind==='serve').indexOf(s)+1):s.kind} ${dt<0?'−':'+'}${Math.abs(dt*1000).toFixed(0)} ms`:''}</div>`}
+function seek(t){frame=Math.max(0,Math.min(T-1,Math.round(t)));fpos=frame;
+  try{v91.currentTime=(frame+.5)/30;v93.currentTime=Math.max(0,(frame-LAG+.5)/30)}catch(e){}
+  $('scrub').value=frame;draw1(frame);readout(frame)}
+function setPlay(p){playing=p;$('play').textContent=p?'Pause':'Play';
+  if(p){const r=+$('rate').value;try{v91.currentTime=(frame+.5)/30;v93.currentTime=Math.max(0,(frame-LAG+.5)/30)}catch(e){}
+    v91.playbackRate=v93.playbackRate=r;v91.play().catch(()=>{});v93.play().catch(()=>{});last=performance.now()}else{v91.pause();v93.pause();seek(frame)}}
+
+/* ---------- viewer 2: contact aligned ---------- */
+let r2,s2,cam2,ctl2,layers=[],play2=true,vis2=false,k=0,sheets={},msheets={},state={kind:'serve',splits:new Set(['side']),align:'court',tau:5.85,ftau:1.5*38.816,btau:1.5*38.816,stau:1.5*38.816,off:new Set(),pick:new Set()};
+const VS=`attribute float kt;varying float vk;void main(){vk=kt;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`;
+const FS=`uniform vec3 col;uniform float uk,tau,past,op,dash;varying float vk;void main(){if(dash>0.5&&fract(vk*2.0)>0.5)discard;if(past>0.5&&vk>uk+0.01)discard;float a=op*exp(-abs(vk-uk)/tau);if(a<0.01)discard;gl_FragColor=vec4(col,a);}`;
+const PATHKEYS={head:'tHead',wr:'tWr',ball:'tBall',ballx:'tBall'};
+// extrapolated flight: a hit ball after its last tracked frame (trk_end, frames from contact) up to its first bounce (land_rel)
+const isExtK=(s,kk)=>!!s&&s.trk_end!=null&&kk>s.trk_end+1e-6&&(s.land_rel==null||kk<=s.land_rel+0.5);
+let XT=null;function buildXT(){XT=new Uint8Array(T);serves.forEach(s=>{if(s.trk_end==null)return;const a=Math.floor(s.contact+s.trk_end)+1,b=Math.min(T-1,Math.ceil(s.contact+(s.land_rel??s.trk_end)));for(let t=Math.max(0,a);t<=b;t++)XT[t]=1})}
+const NAN3=[NaN,NaN,NaN];
+function ballPair(get,isx,n,k0,st){const trk=pathLine(i=>isx(i)?NAN3:get(i),n,k0,st),ext=pathLine(i=>isx(i)||isx(i+1)?get(i):NAN3,n,k0,st);
+  trk.material.uniforms.col.value.set(BALLC);ext.material.uniforms.col.value.set(BALLC);ext.material.uniforms.dash.value=1;return[trk,ext]}
+const kMax=()=>{const ext=$('tExt').checked,m=Math.max(20,...serves.filter(s=>s.kind===state.kind&&ext&&s.land_rel!=null).map(s=>Math.ceil(s.land_rel)+2));return Math.min(m,AK0+(AN-1)*AST)};
+function setPaths(paths,uk,col){const past=$('tPast').checked;for(const key in paths){const u=paths[key].material.uniforms;if(col&&key==='wr')u.col.value.copy(col);u.uk.value=uk;u.tau.value=state.tau;u.past.value=past?1:0;paths[key].visible=$(PATHKEYS[key]).checked&&(key!=='ballx'||$('tExt').checked)}}
+// paths: centripetal Catmull-Rom through the samples, 4 sub-steps per sample (smooth curve, no overshoot at the contact kink)
+const dist3=(a,b)=>Math.hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2]);
+function crm(p0,p1,p2,p3,u){const t1=Math.sqrt(dist3(p0,p1))||1e-4,t2=t1+(Math.sqrt(dist3(p1,p2))||1e-4),t3=t2+(Math.sqrt(dist3(p2,p3))||1e-4),t=t1+u*(t2-t1);
+  const L=(a,b,ta,tb)=>a.map((v,q)=>((tb-t)*v+(t-ta)*b[q])/(tb-ta));
+  const A1=L(p0,p1,0,t1),A2=L(p1,p2,t1,t2),A3=L(p2,p3,t2,t3),B1=L(A1,A2,0,t2),B2=L(A2,A3,t1,t3);return L(B1,B2,t1,t2)}
+function pathLine(get,n=AN,k0=AK0,st=AST){const pos=[],kt=[],SUB=4;for(let i=0;i<n-1;i++){const a=get(i),b=get(i+1);if(ok(a)&&ok(b)&&dist3(a,b)<2){
+    let p0=i>0?get(i-1):null,p3=i<n-2?get(i+2):null;if(!ok(p0)||dist3(p0,a)>2)p0=a.map((v,q)=>2*v-b[q]);if(!ok(p3)||dist3(b,p3)>2)p3=b.map((v,q)=>2*v-a[q]);
+    let prev=a;for(let j=1;j<=SUB;j++){const c=j===SUB?b:crm(p0,a,b,p3,j/SUB);pos.push(...prev,...c);kt.push(k0+(i+(j-1)/SUB)*st,k0+(i+j/SUB)*st);prev=c}}}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('kt',new THREE.Float32BufferAttribute(kt,1));
+  const m=new THREE.ShaderMaterial({vertexShader:VS,fragmentShader:FS,transparent:true,depthWrite:false,uniforms:{col:{value:new THREE.Color(1,1,1)},uk:{value:0},tau:{value:10},past:{value:0},op:{value:.95},dash:{value:0}}});
+  const l=new THREE.LineSegments(g,m);l.frustumCulled=false;return l}
+function initLab(){
+  const el=$('stage2');r2=makeRenderer(el);s2=new THREE.Scene();s2.background=new THREE.Color(0x131a2e);lights(s2);
+  s2.userData.court=court(s2,true);s2.userData.cams=camMarkers(s2);
+  const grid=new THREE.GridHelper(6,12,0x3a4a72,0x212b48);grid.rotation.x=Math.PI/2;s2.add(grid);s2.userData.grid=grid;
+  /* pelvis-aligned view: an arrow on the floor pointing at the net, so the player's facing can be read */
+  {const g=new THREE.Group(),col=0xd8f22e,ar=new THREE.ArrowHelper(new THREE.Vector3(0,1,0),new THREE.Vector3(0,0.9,0.01),1.5,col,0.32,0.18);g.add(ar);
+   const cv=document.createElement('canvas');cv.width=256;cv.height=128;const cx=cv.getContext('2d');cx.font='600 72px system-ui,sans-serif';cx.textAlign='center';cx.textBaseline='middle';cx.fillStyle='#d8f22e';cx.fillText('net',128,64);
+   const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(cv),depthTest:false,transparent:true}));sp.scale.set(0.6,0.3,1);sp.position.set(0,2.75,0.12);g.add(sp);
+   g.visible=false;s2.add(g);s2.userData.net=g}
+  cam2=new THREE.PerspectiveCamera(42,1,0.05,200);cam2.up.set(0,0,1);
+  ctl2=new THREE.OrbitControls(cam2,r2.domElement);ctl2.enableDamping=true;
+  const ro2=new ResizeObserver(()=>size(r2,cam2,el));ro2.observe(el);size(r2,cam2,el);
+  D.aligned.strokes.forEach((a,i)=>{
+    const L={i,body:f32(a.body),feet:a.feet?f32(a.feet):null,rack:f32(a.rack),ex:f32(a.ex,1000),ball:f32(a.ball),g:new THREE.Group()};
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(EDGES.length*6),3));
+    L.skel=new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:0xffffff}));L.skel.frustumCulled=false;
+    L.racket=racketObj(RACKC);
+    const hc=j=>{const b=P(L.rack,j,6,0),t=P(L.rack,j,6,3);if(!ok(b)||!ok(t))return null;const d=Math.hypot(t[0]-b[0],t[1]-b[1],t[2]-b[2]);return b.map((v,q)=>v+(t[q]-v)*HC/d)};
+    L.paths={head:pathLine(hc),wr:pathLine(j=>P(L.body,j*17+10)),};[L.paths.ball,L.paths.ballx]=ballPair(j=>P(L.ball,j),j=>isExtK(serves[i],AK0+j*AST),AN,AK0,AST);
+    L.ballMk=new THREE.Mesh(new THREE.SphereGeometry(.04,12,10),new THREE.MeshBasicMaterial({color:BALLC}));
+    L.paths.head.material.uniforms.col.value.set(RACKC);L.paths.ball.material.uniforms.col.value.set(BALLC);
+    if(serves[i].land){L.landMk=new THREE.Mesh(new THREE.RingGeometry(.06,.1,32),new THREE.MeshBasicMaterial({color:BALLC,transparent:true,opacity:.85,depthWrite:false,side:THREE.DoubleSide}));L.landMk.position.set(serves[i].land[0],serves[i].land[1],0.008);L.g.add(L.landMk)}
+    L.g.add(L.skel,L.racket,L.ballMk,...Object.values(L.paths));s2.add(L.g);layers.push(L)});
+  new IntersectionObserver(es=>{vis2=es[0].isIntersecting}).observe(el);
+  setAlignView()}
+/* position: 'pelvis' and 'contact' line every stroke up on the floor (x, y) at its pelvis or at its ball contact point
+   (the ball at contact, else the racket head centre); 'court' leaves them where they were played */
+function contactXY(L){const b=at(L.ball,3,0,0);if(b&&ok(b))return b;const r=at(L.rack,6,0,0);if(!r||!ok(r))return null;const f=0.5135/0.686;return[r[0]+(r[3]-r[0])*f,r[1]+(r[4]-r[1])*f,r[2]+(r[5]-r[2])*f]}
+function setAlignView(){const mode=state.align,pel=mode!=='court';s2.userData.court.visible=!pel;s2.userData.cams.visible=!pel;s2.userData.grid.visible=pel;s2.userData.net.visible=pel;
+  if(mode==='pelvis'){cam2.position.set(4.6,-3.2,2.4);ctl2.target.set(0,0.5,1.5)}else if(mode==='contact'){cam2.position.set(4.6,-3.8,2.4);ctl2.target.set(0,-0.2,1.5)}else{cam2.position.set(4.4,-11.5,4.8);ctl2.target.set(4.4,5.5,0.5)}
+  let ys=0,ny=0;layers.forEach(L=>{const j=Math.round((0-AK0)/AST)*17,a=P(L.body,j+11),b=P(L.body,j+12);if(ok(a)&&ok(b)){ys+=(a[1]+b[1])/2;ny++}
+    let o=[0,0,0];if(mode==='pelvis'&&ok(a)&&ok(b))o=[-(a[0]+b[0])/2,-(a[1]+b[1])/2,0];else if(mode==='contact'){const c=contactXY(L);if(c)o=[-c[0],-c[1],0]}
+    L.g.position.set(...o)});
+  s2.userData.net.rotation.z=ny&&ys/ny>11.885?Math.PI:0;draw2()}
+function at(arr,stride,o,kk){const x=(kk-AK0)/AST,i0=Math.floor(x),f=x-i0;if(i0<0||i0>=AN)return null;const a=P(arr,i0,stride,o);if(f<1e-6||i0+1>=AN)return a;const b=P(arr,i0+1,stride,o);return a.map((v,q)=>v+(b[q]-v)*f)}
+const SV=()=>serves.filter(s=>s.kind==='serve');
+function speedHalf(s){const r=SV().map(x=>x.speed_kmh).sort((a,b)=>a-b),n=r.length;return s.speed_kmh>r[Math.floor((n-1)/2)]?0:1}
+function netHalf(s){const r=SV().map(x=>x.clearance).sort((a,b)=>a-b),n=r.length;return s.clearance>r[Math.floor((n-1)/2)]?0:1}
+function netLab(){const r=SV().map(x=>x.clearance*100).sort((a,b)=>a-b),n=r.length,m=Math.floor((n-1)/2);return[`Higher net clearance ${r[m+1].toFixed(0)}–${r[n-1].toFixed(0)} cm`,`Lower net clearance ${r[0].toFixed(0)}–${r[m].toFixed(0)} cm`]}
+function speedLab(){const r=SV().map(x=>x.speed_kmh).sort((a,b)=>a-b),n=r.length,m=Math.floor((n-1)/2);return[`Faster ${r[m+1].toFixed(0)}–${r[n-1].toFixed(0)} km/h`,`Slower ${r[0].toFixed(0)}–${r[m].toFixed(0)} km/h`]}
+const activeSplits=(st=state)=>st.kind==='serve'?['side','net','speed'].filter(k=>st.splits.has(k)):[];
+const groupKey=(s,st=state)=>activeSplits(st).map(k=>k+SPLITS[k].f(s)).join('');
+function groupList(st=state){let g=[{key:'',lab:[]}];for(const k of activeSplits(st)){const labs=k==='speed'?speedLab():k==='net'?netLab():SPLITS[k].lab;g=g.flatMap(x=>labs.map((l,v)=>({key:x.key+k+v,lab:[...x.lab,l]})))}
+  let c=0;return g.map(x=>{const n=serves.filter(s=>s.kind===st.kind&&groupKey(s,st)===x.key).length;return{...x,n,label:x.lab.length?x.lab.join(' · '):KINDS.find(q=>q[0]===st.kind)[1],color:n?GPAL[c++%GPAL.length]:'#5e6a8b'}})}
+const colorOf=i=>{const g=groupList().find(x=>x.key===groupKey(serves[i]));return g?g.color:'#ffffff'};
+const shown=()=>serves.map((s,i)=>s.kind===state.kind&&!state.off.has(groupKey(s))&&(!state.pick.size||state.pick.has(i)));
+/* stroke picker beside the aligned 3D view: click shows one stroke, shift-click adds or removes it from the pool, All resets */
+function pickUI(){const el=$('pick');if(!el)return;const ids=serves.map((s,i)=>i).filter(i=>serves[i].kind===state.kind);
+  el.innerHTML=`<button data-i="all" aria-pressed="${!state.pick.size}">All</button>`+ids.map(i=>`<button data-i="${i}" aria-pressed="${state.pick.has(i)}" class="${state.off.has(groupKey(serves[i]))?'off':''}" title="${esc(KINDS.find(q=>q[0]===serves[i].kind)[1])} ${i+1}${serves[i].side?' · '+serves[i].side:''}"><i style="background:${colorOf(i)}"></i>${i+1}</button>`).join('')+`<small>click: one<br>shift-click: pool</small>`;
+  el.querySelectorAll('button').forEach(b=>b.onclick=e=>{const v=b.dataset.i;if(v==='all')state.pick.clear();else{const i=+v;
+      if(e.shiftKey){state.pick.has(i)?state.pick.delete(i):state.pick.add(i)}else state.pick=state.pick.size===1&&state.pick.has(i)?new Set():new Set([i]);
+      state.off.delete(groupKey(serves[i]))}
+    filters();refresh()})}
+function draw2(){const on=shown();
+  layers.forEach((L,i)=>{L.g.visible=on[i];if(!on[i])return;const col=new THREE.Color(colorOf(i));
+    L.skel.material.color.copy(col);
+    setPaths(L.paths,k,col);
+    const sa=L.skel.geometry.attributes.position.array;
+    const JL=j=>j<17?at(L.body,51,j*3,k):(L.feet?at(L.feet,18,(j-17)*3,k):[NaN,NaN,NaN]);EDGES.forEach(([a,b],e)=>{const p=jt(JL,a),q=jt(JL,b);if(ok(p)&&ok(q)){sa.set(p,e*6);sa.set(q,e*6+3)}else sa.fill(0,e*6,e*6+6)});
+    L.skel.geometry.attributes.position.needsUpdate=true;
+    placeRacket(L.racket,at(L.rack,6,0,k),at(L.rack,6,3,k),at(L.ex,3,0,k),null);
+    const b=at(L.ball,3,0,k),bx=isExtK(serves[i],k);L.ballMk.visible=ok(b)&&(!bx||$('tExt').checked);L.ballMk.material.wireframe=bx;if(ok(b))L.ballMk.position.set(...b);
+    if(L.landMk)L.landMk.visible=$('tExt').checked&&$('tBall').checked&&k>=serves[i].land_rel});
+  const ms=k/FPS*1000;$('kOut').textContent=Math.abs(ms)<1?'contact':`${ms<0?'−':'+'}${Math.abs(ms).toFixed(0)} ms`;
+  drawAvg();cursor()}
+// groups with at least one stroke shown, n = strokes shown (after the picker)
+function shownGroups(){const on=shown();return groupList().map(g=>({...g,n:serves.filter((s,i)=>on[i]&&groupKey(s)===g.key).length})).filter(g=>g.n)}
+function legend2(){$('legend2').innerHTML=shownGroups().map(g=>`<span><i style="background:${g.color}"></i>${esc(g.label)} (${g.n})</span>`).join('')+'<span><i style="background:var(--rack)"></i>racket</span><span><i style="background:var(--ball)"></i>ball</span><span style="color:var(--muted)">· paths fade away from the current time</span>'}
+function kMarks(){const lo=+$('k').min,hi=+$('k').max,f=v=>`calc(8px + (100% - 16px)*${Math.max(0,Math.min(1,(v-lo)/(hi-lo)))})`,a=WIN[0]/1000*FPS,b=Math.min(hi,WIN[1]/1000*FPS);
+  $('kTick').style.left=f(0);$('kWin').style.left=f(a);$('kWin').style.width=`calc((100% - 16px)*${((b-a)/(hi-lo)).toFixed(4)})`}
+function filters(){const ser=state.kind==='serve';$('k').max=kMax();if(k>kMax()){k=kMax();$('k').value=k}kMarks();$('splitBox').style.opacity=ser?1:.4;
+  $('splits').querySelectorAll('button').forEach(b=>{b.disabled=!ser;b.setAttribute('aria-pressed',ser&&state.splits.has(b.dataset.v))});
+  $('kindSel').innerHTML=KINDS.map(([k,l])=>`<button data-v="${k}" aria-pressed="${state.kind===k}">${l} (${serves.filter(s=>s.kind===k).length})</button>`).join('');
+  $('kindSel').querySelectorAll('button').forEach(b=>b.onclick=()=>{state.kind=b.dataset.v;state.off.clear();state.pick.clear();filters();refresh()});
+  $('groups').innerHTML=groupList().map(g=>`<label style="${g.n?'':'opacity:.4'}"><input type="checkbox" data-g="${g.key}" ${state.off.has(g.key)?'':'checked'} ${g.n?'':'disabled'}><span class="sw" style="background:${g.color}"></span>${esc(g.label)} (${g.n})</label>`).join('');
+  $('groups').querySelectorAll('input').forEach(x=>x.onchange=()=>{x.checked?state.off.delete(x.dataset.g):state.off.add(x.dataset.g);refresh()});
+  $('labNote').textContent=ser?'Every serve lined up at ball contact, sampled at 4× the capture rate.':'Lined up at ball contact.'}
+function refresh(){pickUI();legend2();draw2();if(skel1)draw1(frame);charts();strings();footwork();table();$('timeNote').textContent='Milliseconds from ball contact, the same window in every chart (the lime bar under the swing slider).'}
+
+/* ---------- averaged camera views ---------- */
+let avgSig='';
+function drawAvg(){const M=D.spr;if(!M)return;const on=shown(),G=shownGroups(),sig=state.kind+G.map(g=>g.key+g.n).join('|');
+  if(sig!==avgSig){avgSig=sig;const n=G.length;$('cams').style.gridTemplateColumns=`repeat(${n},minmax(0,1fr))`;
+    $('lab').style.gridTemplateColumns=n===1?'minmax(0,2.1fr) minmax(0,1fr)':n===2?'minmax(0,1.5fr) minmax(0,1.3fr)':'1fr';
+    $('cams').innerHTML=G.map(g=>`<div class="gh"><span class="sw" style="background:${g.color}"></span>${esc(g.label)} (${g.n})</div>`).join('')+['91','93'].map(cam=>G.map((g,gi)=>`<div class="vid"><canvas data-g="${g.key}" data-c="${cam}" width="320" height="320"></canvas><span class="tag">Cam ${cam==="91"?1:2}</span></div>`).join('')).join('')}
+  const kk=Math.round(Math.max(M.k0,Math.min(M.k1,k))),q=kk-M.k0,sx=(q%M.cols)*M.ts,sy=Math.floor(q/M.cols)*M.ts;
+  $('cams').querySelectorAll('canvas').forEach(cv=>{const ctx=cv.getContext('2d'),cam=cv.dataset.c,gk=cv.dataset.g;ctx.globalAlpha=1;ctx.fillStyle='#000';ctx.fillRect(0,0,cv.width,cv.height);let n=0;
+    serves.forEach((s,i)=>{const im=sheets[`${i+1}_${cam}`];if(!on[i]||groupKey(s)!==gk||!im||!im.complete||!im.naturalWidth)return;ctx.globalAlpha=1/(n+1);ctx.drawImage(im,sx,sy,M.ts,M.ts,0,0,cv.width,cv.height);n++});
+    if($('tMask').checked){ctx.globalAlpha=1;serves.forEach((s,i)=>{const mm=msheets[`${i+1}_${cam}`];if(on[i]&&groupKey(s)===gk&&mm&&mm.complete&&mm.naturalWidth)ctx.drawImage(mm,sx,sy,M.ts,M.ts,0,0,cv.width,cv.height)})}
+    if($('tOver').checked)serves.forEach((s,i)=>{if(on[i]&&groupKey(s)===gk)overlay(ctx,cv.width/M.ts,i,cam,kk,colorOf(i))});
+    if(k>M.k1+0.5){ctx.globalAlpha=1;ctx.fillStyle='rgba(13,19,34,.6)';ctx.fillRect(0,0,cv.width,cv.height);ctx.fillStyle='#c9d1e4';ctx.font='12px Inter,sans-serif';ctx.fillText(`camera clip ends at +${Math.round(M.k1/FPS*1000)} ms`,10,cv.height-12)}})}
+/* project a court point into camera `cam` (OpenCV pinhole + k1,k2,p1,p2), then into stroke i's sprite tile (homography) */
+function tileXY(i,cam,X){const c=D.meta.camp&&D.meta.camp[cam],Hm=D.spr.H&&D.spr.H[`${i+1}_${cam}`];if(!c||!Hm||!ok(X))return null;const R=c.R;
+  const xc=R[0]*X[0]+R[1]*X[1]+R[2]*X[2]+c.t[0],yc=R[3]*X[0]+R[4]*X[1]+R[5]*X[2]+c.t[1],zc=R[6]*X[0]+R[7]*X[1]+R[8]*X[2]+c.t[2];if(zc<0.1)return null;
+  const x=xc/zc,y=yc/zc,r2=x*x+y*y,[k1,k2,p1,p2,k3=0]=c.dist,rad=1+k1*r2+k2*r2*r2+k3*r2*r2*r2,xd=x*rad+2*p1*x*y+p2*(r2+2*x*x),yd=y*rad+p1*(r2+2*y*y)+2*p2*x*y;
+  const u=c.f*xd+c.cx,v=c.f*yd+c.cy,w=Hm[6]*u+Hm[7]*v+Hm[8];return[(Hm[0]*u+Hm[1]*v+Hm[2])/w,(Hm[3]*u+Hm[4]*v+Hm[5])/w]}
+function overlay(ctx,sc,i,cam,kk,col){const L=layers.find(l=>l.i===i);if(!L)return;const tc=serves[i].contact,off=cam==='91'?0:LAG,rel=Math.round(tc+kk-off)+off-tc;
+  const JL=j=>j<17?at(L.body,51,j*3,rel):(L.feet?at(L.feet,18,(j-17)*3,rel):null),pt=X=>{const p=X&&tileXY(i,cam,X);return p&&[p[0]*sc,p[1]*sc]};
+  ctx.globalAlpha=.9;ctx.lineWidth=1.6;ctx.lineCap='round';ctx.strokeStyle=col;ctx.beginPath();
+  EDGES.forEach(([a,b])=>{const p=pt(JL(a)),q=pt(JL(b));if(p&&q){ctx.moveTo(...p);ctx.lineTo(...q)}});ctx.stroke();
+  const bu=at(L.rack,6,0,rel),tp=at(L.rack,6,3,rel),ex=at(L.ex,3,0,rel);
+  if(ok(bu)&&ok(tp)&&ok(ex)){const d=Math.hypot(tp[0]-bu[0],tp[1]-bu[1],tp[2]-bu[2]),ey=tp.map((v,q)=>(v-bu[q])/d),c0=bu.map((v,q)=>v+ey[q]*HC);
+    ctx.strokeStyle=$('tMask').checked?'#ffffff':'#ff9440';ctx.beginPath();const a=pt(bu),b=pt(c0.map((v,q)=>v-ey[q]*HA));if(a&&b){ctx.moveTo(...a);ctx.lineTo(...b)}
+    for(let s2=0;s2<=32;s2++){const th=s2/32*Math.PI*2,p=pt(c0.map((v,q)=>v+Math.cos(th)*HB*ex[q]+Math.sin(th)*HA*ey[q]));if(p)s2?ctx.lineTo(...p):ctx.moveTo(...p)}ctx.stroke()}
+  const bx=isExtK(serves[i],rel),bl=(!bx||$('tExt').checked)&&pt(at(L.ball,3,0,rel));if(bl){ctx.beginPath();ctx.arc(bl[0],bl[1],2.5,0,7);if(bx){ctx.strokeStyle='#d8f02b';ctx.lineWidth=1.2;ctx.stroke()}else{ctx.fillStyle='#d8f02b';ctx.fill()}}ctx.globalAlpha=1}
+const SPRV=17;  // bump when the sprite sheets are rebuilt, so cached old sheets are not reused
+function loadSheets(){serves.forEach((s,i)=>{for(const cam of ['91','93']){const im=new Image();im.onload=()=>drawAvg();im.src=`spr/s${i+1}_c${cam}.jpg?v=${SPRV}`;sheets[`${i+1}_${cam}`]=im;const mm=new Image();mm.onload=()=>{if($('tMask').checked)drawAvg()};mm.src=`spr/m${i+1}_c${cam}.png?v=${SPRV}`;msheets[`${i+1}_${cam}`]=mm}})}
+
+/* ---------- time course small multiples ---------- */
+let CH=[];
+function charts(){const on=shown(),K=D.kin,xs=[...Array(K.n)].map((_,i)=>(K.k0+i*K.step)/FPS*1000);
+  CH.forEach(ch=>{const X0=ch.x0,X1=ch.x1;const el=ch.fig,W=el.clientWidth,H=el.clientHeight,m={l:34,r:6,t:6,b:18};if(!W)return;
+    const series=serves.map((s,i)=>K.strokes[i][ch.key]);let lo=Infinity,hi=-Infinity;
+    series.forEach((y,i)=>{if(!on[i])return;y.forEach((v,j)=>{if(v!=null&&xs[j]>=X0&&xs[j]<=X1){lo=Math.min(lo,v);hi=Math.max(hi,v)}})});
+    if(!isFinite(lo)){lo=0;hi=1}const pad=(hi-lo)*.08||1;lo-=pad;hi+=pad;
+    const sx=x=>m.l+(x-X0)/(X1-X0)*(W-m.l-m.r),sy=y=>m.t+(1-(y-lo)/(hi-lo))*(H-m.t-m.b);
+    const step=niceStep((hi-lo)/3),ticks=[];for(let v=Math.ceil(lo/step)*step;v<=hi;v+=step)ticks.push(+v.toFixed(6));
+    const path=y=>{let d='',pen=false,pv=0;y.forEach((v,j)=>{if(xs[j]<X0||xs[j]>X1||v==null){pen=false;return}if(pen&&Math.abs(v-pv)>150)pen=false;d+=(pen?'L':'M')+sx(xs[j]).toFixed(1)+','+sy(v).toFixed(1);pen=true;pv=v});return d};
+    const mean=xs.map((_,j)=>{const v=series.filter((y,i)=>on[i]&&y[j]!=null).map(y=>y[j]);return v.length&&v.length*2>=on.filter(Boolean).length?v.reduce((a,b)=>a+b,0)/v.length:null});
+    ch.mean=mean;ch.xs=xs;ch.sx=sx;ch.X0=X0;ch.X1=X1;
+    let s=ticks.map(v=>`<line x1="${m.l}" x2="${W-m.r}" y1="${sy(v)}" y2="${sy(v)}" stroke="var(--soft)"/><text x="${m.l-5}" y="${sy(v)+4}" text-anchor="end">${+v.toFixed(1)}</text>`).join('');
+    [...Array(13)].map((_,i)=>(i-6)*((X1-X0)>800?300:200)).filter(x=>x>=X0&&x<=X1&&(W>260||x%600===0)).forEach(x=>s+=`<text x="${sx(x)}" y="${H-4}" text-anchor="${x===X1?'end':x===X0?'start':'middle'}">${x}</text>`);
+    s+=`<rect x="${sx(-15)}" y="${m.t}" width="${sx(15)-sx(-15)}" height="${H-m.t-m.b}" fill="rgba(216,240,43,.07)"/><line x1="${sx(0)}" x2="${sx(0)}" y1="${m.t}" y2="${H-m.b}" stroke="var(--muted)" stroke-dasharray="3 3"/>`;
+    series.forEach((y,i)=>{if(on[i])s+=`<path d="${path(y)}" fill="none" stroke="${colorOf(i)}" stroke-width="1.2" opacity=".75"/>`});
+    s+=`<path d="${path(mean)}" fill="none" stroke="#fff" stroke-width="2.2"/><line class="cur" y1="${m.t}" y2="${H-m.b}" stroke="var(--lime)" stroke-width="1.5"/>`;
+    el.innerHTML=`<svg>${s}</svg>`});cursor()}
+function niceStep(x){const p=10**Math.floor(Math.log10(x)),f=x/p;return (f<1.5?1:f<3?2:f<7?5:10)*p}
+function cursor(){const ms=k/FPS*1000;CH.forEach(ch=>{if(!ch.sx)return;const l=ch.fig.querySelector('.cur');const inR=ms>=ch.X0&&ms<=ch.X1;if(l){l.setAttribute('x1',ch.sx(ms));l.setAttribute('x2',ch.sx(ms));l.style.display=inR?'':'none'}
+  const j=Math.round(((k)-D.kin.k0)/D.kin.step),v=ch.mean&&ch.mean[j];ch.val.textContent=v==null?'—':`${v.toFixed(1)} ${ch.unit.startsWith('°')?'°':ch.unit}`})}
+function initCharts(){$('multi').innerHTML=METRICS.map(([key,name,unit])=>`<div class="chart"><div class="ct"><span><b>${name}</b> · ${unit}</span><span data-v="${key}">—</span></div><div class="fig" data-k="${key}"></div></div>`).join('')+'';
+  CH=METRICS.map(([key,,unit])=>({key,unit,x0:WIN[0],x1:WIN[1],fig:$('multi').querySelector(`.fig[data-k="${key}"]`),val:$('multi').querySelector(`[data-v="${key}"]`)}));
+  CH.forEach(ch=>ch.fig.onclick=e=>{const r=ch.fig.getBoundingClientRect(),W=r.width;const ms=ch.X0+(e.clientX-r.left-34)/(W-40)*(ch.X1-ch.X0);k=Math.max(-70,Math.min(kMax(),Math.round(ms/1000*FPS*4)/4));$('k').value=k;play2=false;$('play2').textContent='Play';draw2()});
+  const roC=new ResizeObserver(()=>charts());roC.observe($('multi'))}
+
+/* ---------- string bed ---------- */
+function strings(){const on=shown(),el=$('strings');if(!serves.some((s,i)=>on[i]&&s.strings)){el.innerHTML='<p class="small" style="padding-top:40px;text-align:center">No ball contact was measured for the strokes shown.</p>';return}
+  const ell=(a,b,cy=0)=>`<ellipse cx="0" cy="${-cy}" rx="${a}" ry="${b}"`;
+  let s=`<svg viewBox="-24 -22 48 64" preserveAspectRatio="xMidYMid meet">`;
+  s+=`${ell(HB*100,HA*100)} fill="none" stroke="var(--muted)" stroke-width="1.6"/>${ell(12.3,16.3)} fill="rgba(134,170,247,.06)" stroke="var(--line)" stroke-width=".3"/>`;
+  for(let x=-11;x<=11;x+=1.6)s+=`<line x1="${x}" x2="${x}" y1="${-16.3*Math.sqrt(Math.max(0,1-(x/12.3)**2))}" y2="${16.3*Math.sqrt(Math.max(0,1-(x/12.3)**2))}" stroke="var(--soft)" stroke-width=".15"/>`;
+  for(let y=-15;y<=15;y+=1.7)s+=`<line y1="${y}" y2="${y}" x1="${-12.3*Math.sqrt(Math.max(0,1-(y/16.3)**2))}" x2="${12.3*Math.sqrt(Math.max(0,1-(y/16.3)**2))}" stroke="var(--soft)" stroke-width=".15"/>`;
+  s+=`<path d="M-7.6,15.9 L-1.3,29.5 L-1.3,40 M7.6,15.9 L1.3,29.5 L1.3,40" fill="none" stroke="var(--muted)" stroke-width="1.2"/><line x1="0" x2="0" y1="-1" y2="1" stroke="var(--faint)" stroke-width=".2"/><line x1="-1" x2="1" y1="0" y2="0" stroke="var(--faint)" stroke-width=".2"/>`;
+  let nn=0;serves.forEach((sv,i)=>{if(sv.kind===state.kind)nn++;if(!on[i]||!sv.strings)return;const p=sv.strings;s+=`<circle cx="${p.x}" cy="${-p.y}" r="1.25" fill="${colorOf(i)}" stroke="#111829" stroke-width=".3"/><text x="${p.x+1.7}" y="${-p.y+.9}" style="font-size:2.4px;fill:var(--fg)">${nn}</text>`});
+  s+=`<text x="-23" y="-19" style="font-size:2.3px">tip ↑</text><text x="-23" y="40" style="font-size:2.3px">handle</text></svg>`;el.innerHTML=s}
+
+/* ---------- footwork: top view of both feet through the stroke, and per-stroke measures (footwork.py) ---------- */
+let FW_MS=0;
+const FW_LAB={serve:[['Setup',-1500],['Back foot up',-300],['Contact',0],['Landing',160]],other:[['−1 s',-1000],['−0.5 s',-500],['Contact',0],['+0.5 s',500]]};
+function fwAt(r,ms){const fr=ms/1000*FPS,rel=r.rel;let k=0;while(k<rel.length-2&&rel[k+1]<=fr)k++;const a=Math.max(0,Math.min(1,(fr-rel[k])/(rel[k+1]-rel[k])));return[k,a]}
+const fwL=(p,q,a)=>p&&q&&p[0]!=null&&q[0]!=null?[p[0]+(q[0]-p[0])*a,p[1]+(q[1]-p[1])*a]:(p&&p[0]!=null?p:null);
+function fwXf(r){const ser=r.kind==='serve';
+  if(ser){const f=FWF(r),h=r.heel.slice(0,4).map(x=>x[f]),t=r.toe.slice(0,4).map(x=>x[f]),ok_=[...h,...t].filter(p=>p&&p[0]!=null),ox=ok_.reduce((s,p)=>s+p[0],0)/Math.max(1,ok_.length);return p=>[p[0]-ox,p[1]]}
+  const c=r.ic!=null?r.ic:30,m=[0,1].map(f=>fwL(r.heel[c][f],r.toe[c][f],.5)).filter(Boolean),o=m.length?[m.reduce((s,p)=>s+p[0],0)/m.length,m.reduce((s,p)=>s+p[1],0)/m.length]:[0,0];
+  const a=(r.shot_dir_deg||0)*Math.PI/180,ca=Math.cos(a),sa=Math.sin(a);return p=>{const dx=p[0]-o[0],dy=p[1]-o[1];return[dx*ca-dy*sa,dx*sa+dy*ca]}}
+const FWF=r=>r.front==='R'?1:0;
+function footwork(){const card=$('fwCard');if(!D.footwork){card.hidden=true;return}card.hidden=false;
+  const on=shown(),ser=state.kind==='serve',list=[],num={};let n=0;serves.forEach((s,i)=>{if(s.kind!==state.kind)return;n++;num[i]=n;if(on[i]&&D.footwork[i])list.push(D.footwork[i])});
+  
+  const keys=FW_LAB[ser?'serve':'other'];
+  if(fwBtns.kind!==ser){fwBtns.kind=ser;$('fwKeys').innerHTML=keys.map(([l,v])=>`<button data-v="${v}" aria-pressed="${v===FW_MS}">${l}</button>`).join('');
+    $('fwKeys').querySelectorAll('button').forEach(b=>b.onclick=()=>{FW_MS=+b.dataset.v;$('fwT').value=FW_MS;fwDraw(list,num)})}
+  fwDraw(list,num);fwTable(list,num,ser)}
+const fwBtns={kind:null};
+function fwDraw(list,num){const el=$('fwPlot'),ser=state.kind==='serve';
+  $('fwTOut').textContent=FW_MS===0?'contact':`${FW_MS>0?'+':'−'}${Math.abs(FW_MS)} ms`;
+  $('fwKeys').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===FW_MS));
+  if(!list.length){el.innerHTML='<p class="small" style="padding:40px 0;text-align:center">No strokes shown.</p>';return}
+  const pts=[],tr=[];
+  const inW=r=>k=>r.rel[k]>=-1.5*FPS&&r.rel[k]<=.6*FPS;
+  list.forEach(r=>{const X=fwXf(r),w_=inW(r);for(let k=0;k<r.rel.length;k++)if(w_(k))for(const f of[0,1])for(const p of[r.heel[k][f],r.toe[k][f]])if(p&&p[0]!=null)pts.push(X(p))});
+  let x0=Math.min(...pts.map(p=>p[0]))-.25,x1=Math.max(...pts.map(p=>p[0]))+.25,y0=Math.min(...pts.map(p=>p[1]))-.25,y1=Math.max(...pts.map(p=>p[1]))+.3;
+  if(ser){y0=Math.min(y0,-.6);y1=Math.max(y1,.6)}
+  const w=x1-x0,h=y1-y0,px=el.clientWidth||500,u=w/px,fs=13*u;
+  let s=`<svg viewBox="${x0} ${-y1} ${w} ${h}" role="img" aria-label="Top view of both feet">`;
+  for(let g=Math.ceil(x0*2)/2;g<=x1;g+=.5)s+=`<line x1="${g}" x2="${g}" y1="${-y1}" y2="${-y0}" stroke="var(--soft)" stroke-width="${u}"/>`;
+  for(let g=Math.ceil(y0*2)/2;g<=y1;g+=.5)s+=`<line y1="${-g}" y2="${-g}" x1="${x0}" x2="${x1}" stroke="var(--soft)" stroke-width="${u}"/>`;
+  if(ser)s+=`<rect x="${x0}" y="${-.05}" width="${w}" height=".05" fill="var(--muted)" opacity=".8"/><text x="${x0+8*u}" y="${.05+fs*1.2}" style="font-size:${fs}px;fill:var(--muted)">baseline</text><text x="${x0+8*u}" y="${-.05-fs*.5}" style="font-size:${fs}px;fill:var(--muted)">court ↑</text>`;
+  else s+=`<text x="${x0+8*u}" y="${-y1+fs*1.4}" style="font-size:${fs}px;fill:var(--muted)">shot direction ↑</text>`;
+  s+=`<text x="${x1-8*u}" y="${-y0-fs*.5}" text-anchor="end" style="font-size:${fs}px;fill:var(--faint)">grid 0.5 m</text>`;
+  const few=list.length<=2;
+  list.forEach(r=>{const X=fwXf(r),col=colorOf(r.i);
+    const w_=inW(r);for(const f of[0,1]){const c=r.rel.map((_,k)=>w_(k)?fwL(r.heel[k][f],r.toe[k][f],.5):null).filter(Boolean).map(X);
+      s+=`<polyline points="${c.map(p=>`${p[0]},${-p[1]}`).join(' ')}" fill="none" stroke="${col}" stroke-width="${1.2*u}" stroke-opacity=".35"/>`}});
+  list.forEach(r=>{const X=fwXf(r),col=colorOf(r.i),[k,a]=fwAt(r,FW_MS);
+    for(const f of[0,1]){const he=fwL(r.heel[k][f],r.heel[k+1][f],a),to=fwL(r.toe[k][f],r.toe[k+1][f],a);if(!he||!to)continue;
+      const H=X(he),O=X(to),pl=(a<.5?r.planted[k][f]:r.planted[k+1][f])===1,dx=O[0]-H[0],dy=O[1]-H[1],L_=Math.hypot(dx,dy)||1,ex=O[0]+dx/L_*.03,ey=O[1]+dy/L_*.03;
+      s+=`<line x1="${H[0]}" y1="${-H[1]}" x2="${ex}" y2="${-ey}" stroke="${col}" stroke-width=".095" stroke-linecap="round" opacity="${pl?.95:.9}"/>`;
+      if(!pl)s+=`<line x1="${H[0]}" y1="${-H[1]}" x2="${ex}" y2="${-ey}" stroke="var(--panel)" stroke-width=".06" stroke-linecap="round"/>`;
+      if(few)s+=`<text x="${ex+dx/L_*.07}" y="${-(ey+dy/L_*.07)+fs*.35}" text-anchor="middle" style="font-size:${fs}px;fill:var(--fg);font-weight:600">${'LR'[f]}</text>`}
+    if(!few){const he=fwL(r.heel[k][0],r.heel[k][1],.5);if(he){const P_=X(he);s+=`<text x="${P_[0]}" y="${-P_[1]-.12}" text-anchor="middle" style="font-size:${fs}px;fill:var(--fg)">${num[r.i]}</text>`}}});
+  s+='</svg>';el.innerHTML=s}
+function fwTable(list,num,ser){const f=(v,d=0,k=1,u='')=>v==null||!isFinite(v)?'—':`${(v*k).toFixed(d)}${u}`,sw=i=>`<span class="sw" style="background:${colorOf(i)}"></span>`;
+  $('fwHead').innerHTML=ser?'<tr><th>Serve</th><th>Stance</th><th title="How far the back foot slides toward the front foot before the jump">Slide</th><th title="Closest the two feet come before the jump">Gap</th><th title="Both feet off the ground">In air</th><th title="Height of the lower foot at contact">Feet up</th><th title="Hips above their height at setup">Hips up</th><th title="Landing foot, and how far inside the baseline it lands">Lands</th></tr>'
+    :'<tr><th>Stroke</th><th>Stance</th><th title="Angle of the back-to-front foot line from the shot direction; + is open">Foot line</th><th title="Distance between the feet at contact">Base</th><th title="Feet lifted and set down 8+ cm away in the last 1.5 s">Steps</th><th title="Where the hips sit between back foot (0%) and front foot (100%) at contact">Hips toward front foot</th></tr>';
+  $('fwBody').innerHTML=list.map(r=>ser?`<tr><td>${sw(r.i)}${num[r.i]}</td><td style="font-family:Inter">${r.stance}</td><td>${f(r.back_slide,0,100,' cm')}</td><td>${f(r.closest_gap,0,100,' cm')}</td><td>${f(r.air_ms,0,1,' ms')}</td><td>${f(r.jump_cm,0,1,' cm')}</td><td>${f(r.pelvis_rise_cm,0,1,' cm')}</td><td>${r.land_foot||'—'} ${f(r.land_y,0,100,' cm')}</td></tr>`
+    :`<tr><td>${sw(r.i)}${num[r.i]}</td><td style="font-family:Inter">${r.stance}</td><td>${f(r.stance_deg,0,1,'°')}</td><td>${f(r.base,2,1,' m')}</td><td>${r.steps}</td><td>${f(r.weight_front,0,100,'%')}</td></tr>`).join('')}
+
+/* ---------- table ---------- */
+function table(){const on=shown(),ser=state.kind==='serve',f=(v,d=0,u='')=>v==null?'—':`${(+v).toFixed(d)}${u}`;
+  $('thead').innerHTML=ser?'<tr><th>Serve</th><th>Side</th><th>Speed km/h</th><th>Net clearance</th><th>Racket head m/s</th><th>Face tilt</th><th>Face aim</th><th>Contact height</th><th>Toss apex</th><th>Launch angle</th><th>Topspin rpm</th><th>Sidespin rpm</th><th>Bounce</th></tr>'
+    :'<tr><th>Stroke</th><th>Video time</th><th>Hand speed m/s</th><th>Racket head m/s</th><th>Face tilt</th><th>Face aim</th><th>Ball out km/h</th><th>Contact height</th><th>Net clearance</th><th>Topspin rpm</th><th>Sidespin rpm</th><th>Bounce</th></tr>';
+  let n=0;$('tbody').innerHTML=serves.map((s,i)=>{if(s.kind!==state.kind)return'';n++;const sw=`<span class="sw" style="background:${colorOf(i)}"></span>`,cl=on[i]?'':'off';
+    return ser?`<tr data-i="${i}" class="${cl}"><td>${sw}${n}</td><td style="font-family:Inter">${s.side}</td><td>${f(s.speed_kmh)}</td><td>${f(s.clearance*100,0,' cm')}</td><td>${f(s.head_speed)}</td><td>${f(s.tilt_c,0,'°')}</td><td>${f(s.aim_c,0,'°')}</td><td>${f(s.contact_height,2,' m')}</td><td>${f(s.toss_apex,2,' m')}</td><td>${f(s.launch_angle,1,'°')}</td>${spinCells(s)}</tr>`
+      :`<tr data-i="${i}" class="${cl}"><td>${sw}${n}</td><td>${fmt(s.contact/30)}</td><td>${f(s.hand_speed,1)}</td><td>${f(s.head_speed)}</td><td>${f(s.tilt_c,0,'°')}</td><td>${f(s.aim_c,0,'°')}</td><td>${f(s.speed_kmh)}</td><td>${f(s.contact_height,2,' m')}</td><td>${f(s.clearance!=null?s.clearance*100:null,0,' cm')}</td>${spinCells(s)}</tr>`}).join('');
+  $('tblTitle').textContent=ser?'Serves':KINDS.find(q=>q[0]===state.kind)[1];
+  $('tbody').querySelectorAll('tr').forEach(r=>r.onclick=()=>{setPlay(false);seek(serves[+r.dataset.i].contact-50);$('stage1').scrollIntoView({behavior:'smooth',block:'center'})})}
+function fmtT(sec){return !isFinite(sec)||sec>1e4?'never':sec<1?`${Math.round(sec*1000)} ms`:`${sec.toFixed(sec<10?1:0)} s`}
+// Fade sliders are log-scaled; the far right end means no fading. Path fade 1–200 frames, footprints 0.5–120 s.
+function bindFade(){const P=$('fadeP'),MK=[['fadeF','ftau'],['fadeB','btau'],['fadeS','stau']];
+  const up=()=>{const vp=+P.value;state.tau=vp>=100?1e6:Math.pow(200,vp/99);$('fadePOut').textContent=fmtT(state.tau/FPS);
+    MK.forEach(([id,key])=>{const v=+$(id).value;state[key]=v>=100?1e9:0.5*Math.pow(240,v/99)*FPS;$(id+'Out').textContent=fmtT(state[key]/FPS)})};
+  P.oninput=()=>{up();draw1(fpos);draw2()};MK.forEach(([id])=>$(id).oninput=()=>{up();draw1(fpos)});up()}
+function segBind(id,key,cb){$(id).querySelectorAll('button').forEach(b=>b.onclick=()=>{$(id).querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));state[key]=isNaN(+b.dataset.v)?b.dataset.v:+b.dataset.v;cb&&cb();refresh()})}
+
+/* ---------- where the ball goes: top view of each hit's flight, its first bounce, and the spread ---------- */
+const rpm=v=>`${v>0?'+':v<0?'−':''}${Math.abs(Math.round(v/10)*10).toLocaleString('en')}`;
+function spinCells(s){const p=s.spin,bc=bounceCall(s);if(!p)return'<td>—</td><td>—</td><td>—</td>';
+  return `<td title="± 1 SD from the flight fit">${rpm(p.top)} <small>±${Math.round(p.top_sd/10)*10}</small></td><td title="± 1 SD; + curves left as the hitter sees it">${rpm(p.side)} <small>±${Math.round(p.side_sd/10)*10}</small></td><td style="font-family:Inter">${bc?esc(bc.t):'—'}</td>`}
+// first bounce against the right box: the diagonal service box for a serve, the far singles court otherwise
+function bounceCall(s){if(!s.land)return null;const[x,y]=s.land,r=0.0335;if(s.clearance!=null&&s.clearance<-0.05)return{inn:false,t:'net'};
+  const tape=s.clearance!=null&&s.clearance<0.05;   // within 5 cm of the tape: it may have clipped it
+  const bx=s.kind==='serve'?(s.side==='deuce'?[1.37,5.485]:[5.485,9.6]):[1.37,9.6],yl=s.kind==='serve'?18.285:23.77,lg=y-yl-r,wd=Math.max(bx[0]-r-x,x-bx[1]-r);
+  const C=s.land_cov,sy=C?Math.sqrt(C[1][1]):0,sx=C?Math.sqrt(C[0][0]):0,close=(lg-sy<0&&wd-sx<0)&&(lg+sy>0||wd+sx>0);  // 1 SD either way could put it in or out: too close to call
+  const p=[];if(lg>0)p.push(`long ${lg.toFixed(1)} m`);if(wd>0)p.push(`wide ${wd.toFixed(1)} m`);
+  if(tape)p.push('net tape');const t=p.filter(q=>q!=='net tape').length?p.join(', '):(tape?'in, net tape':'in');
+  return{inn:!p.filter(q=>q!=='net tape').length,close:close||tape,t:(close||tape)?`close (${t})`:t}}
+const LS={kind:'serve',splits:new Set(['side']),off:new Set()};
+function lGroups(){if(LS.kind==='all'){let c=0;return KINDS.map(([kk,l])=>{const n=serves.filter(s=>s.kind===kk).length;return{key:kk,label:l,n,color:n?GPAL[c++%GPAL.length]:'#5e6a8b'}})}return groupList(LS)}
+const lKey=s=>LS.kind==='all'?s.kind:groupKey(s,LS);
+function lFilters(){const ser=LS.kind==='serve';$('lSplitBox').style.opacity=ser?1:.4;
+  $('lKind').innerHTML=[['all','All strokes'],...KINDS].map(([kk,l])=>`<button data-v="${kk}" aria-pressed="${LS.kind===kk}">${l} (${kk==='all'?serves.length:serves.filter(s=>s.kind===kk).length})</button>`).join('');
+  $('lKind').querySelectorAll('button').forEach(b=>b.onclick=()=>{LS.kind=b.dataset.v;LS.off.clear();lFilters();landDraw()});
+  $('lSplits').querySelectorAll('button').forEach(b=>{b.disabled=!ser;b.setAttribute('aria-pressed',ser&&LS.splits.has(b.dataset.v));b.onclick=()=>{const v=b.dataset.v;LS.splits.has(v)?LS.splits.delete(v):LS.splits.add(v);LS.off.clear();lFilters();landDraw()}});
+  $('lGroups').innerHTML=lGroups().map(g=>`<label style="${g.n?'':'opacity:.4'}"><input type="checkbox" data-g="${g.key}" ${LS.off.has(g.key)?'':'checked'} ${g.n?'':'disabled'}><span class="sw" style="background:${g.color}"></span>${esc(g.label)} (${g.n})</label>`).join('');
+  $('lGroups').querySelectorAll('input').forEach(x=>x.onchange=()=>{x.checked?LS.off.delete(x.dataset.g):LS.off.add(x.dataset.g);landDraw()})}
+// covariance C (court x, y) -> SVG ellipse; screen u = court y (right), v = court x (down)
+function covEll(C,cx,cy,sx,sy,sc,attrs){const a=C[1][1],c=C[0][0],b=C[0][1],h=Math.sqrt(((a-c)/2)**2+b*b),l1=Math.max(1e-6,(a+c)/2+h),l2=Math.max(1e-6,(a+c)/2-h),ang=Math.atan2(2*b,a-c)/2*180/Math.PI;
+  return `<ellipse cx="${sx(cy)}" cy="${sy(cx)}" rx="${(Math.sqrt(l1)*sc).toFixed(1)}" ry="${(Math.sqrt(l2)*sc).toFixed(1)}" transform="rotate(${ang.toFixed(1)} ${sx(cy)} ${sy(cx)})" ${attrs}/>`}
+function landDraw(){const el=$('landFig');if(!el||!layers.length)return;const W=el.clientWidth,H=el.clientHeight;if(!W||!H)return;
+  const Y0=-3.2,Y1=27,X0=-1.6,X1=12.6,sc=Math.min(W/(Y1-Y0),H/(X1-X0)),ox=(W-(Y1-Y0)*sc)/2,oy=(H-(X1-X0)*sc)/2,sx=y=>(ox+(y-Y0)*sc).toFixed(1),sy=x=>(oy+(x-X0)*sc).toFixed(1);
+  const G=lGroups(),GC={};G.forEach(g=>GC[g.key]=g);
+  const num={},cnt={};serves.forEach((s,i)=>{cnt[s.kind]=(cnt[s.kind]||0)+1;num[i]=cnt[s.kind]});
+  const S=serves.map((s,i)=>({s,i,g:GC[lKey(s)]})).filter(o=>(LS.kind==='all'||o.s.kind===LS.kind)&&o.g&&!LS.off.has(o.g.key));
+  const ln=(x1,y1,x2,y2,w=1.2,c='rgba(233,237,246,.7)')=>`<line x1="${sx(y1)}" y1="${sy(x1)}" x2="${sx(y2)}" y2="${sy(x2)}" stroke="${c}" stroke-width="${w}"/>`;
+  let o=`<rect x="${sx(0)}" y="${sy(0)}" width="${(23.77*sc).toFixed(1)}" height="${(10.97*sc).toFixed(1)}" fill="#1b3350"/>`;
+  if(S.some(q=>q.s.kind==='serve')){for(const[x0,x1,side]of[[1.37,5.485,'deuce'],[5.485,9.6,'ad']])if(S.some(q=>q.s.kind==='serve'&&q.s.side===side))o+=`<rect x="${sx(11.885)}" y="${sy(x0)}" width="${(6.4*sc).toFixed(1)}" height="${((x1-x0)*sc).toFixed(1)}" fill="#24456a"/>`}
+  o+=ln(0,0,10.97,0)+ln(0,23.77,10.97,23.77)+ln(0,0,0,23.77)+ln(10.97,0,10.97,23.77)+ln(1.37,0,1.37,23.77)+ln(9.6,0,9.6,23.77)+ln(1.37,5.485,9.6,5.485)+ln(1.37,18.285,9.6,18.285)+ln(5.485,5.485,5.485,18.285)+ln(5.485,0,5.485,0.3)+ln(5.485,23.47,5.485,23.77);
+  o+=ln(-0.914,11.885,11.884,11.885,3,'#e9edf6');
+  o+=`<text x="${sx(11.885)}" y="${(+sy(-0.914)-5).toFixed(1)}" text-anchor="middle">net</text><text x="${sx(0)}" y="${(+sy(10.97)+15).toFixed(1)}">hitter's baseline</text><text x="${sx(23.77)}" y="${(+sy(10.97)+15).toFixed(1)}" text-anchor="end">far baseline · not seen by the cameras</text>`;
+  const fl=$('lFlight').checked,hp=$('lHit').checked,bo=$('lBounce').checked;
+  for(const q of S){const s=q.s,col=q.g.color,L=layers.find(l=>l.i===q.i);
+    if(fl&&L&&s.trk_end!=null){const pts=(a,b)=>{const p=[];for(let kk=a;kk<b+0.25;kk+=0.5){const r=at(L.ball,3,0,Math.min(kk,b));if(r&&ok(r))p.push(`${sx(r[1])},${sy(r[0])}`)}return p.join(' ')};
+      o+=`<polyline points="${pts(0,s.trk_end)}" fill="none" stroke="${col}" stroke-width="1.7" stroke-linecap="round"/>`;
+      if(s.land_rel!=null)o+=`<polyline points="${pts(s.trk_end,s.land_rel)}" fill="none" stroke="${col}" stroke-width="1.4" stroke-dasharray="5 4" opacity=".8"/>`}
+    if(hp&&s.hit)o+=`<circle cx="${sx(s.hit[1])}" cy="${sy(s.hit[0])}" r="3.6" fill="none" stroke="${col}" stroke-width="1.6"/>`}
+  if(bo)for(const q of S){const s=q.s,col=q.g.color;if(!s.land)continue;
+    if(s.land_cov)o+=covEll(s.land_cov,s.land[0],s.land[1],sx,sy,sc,`fill="${col}" fill-opacity=".16" stroke="none"`);
+    o+=`<circle cx="${sx(s.land[1])}" cy="${sy(s.land[0])}" r="4.6" fill="${col}" stroke="#111829" stroke-width="1.2"/><text x="${(+sx(s.land[1])+7).toFixed(1)}" y="${(+sy(s.land[0])-6).toFixed(1)}" style="fill:#c9d1e4;font-size:10px">${num[q.i]}</text>`}
+  const st=[];
+  for(const g of G){const B=S.filter(q=>q.g.key===g.key);if(!B.length)continue;const L_=B.filter(q=>q.s.land).map(q=>q.s),n=L_.length;
+    const mx=n?L_.reduce((a,s)=>a+s.land[0],0)/n:0,my=n?L_.reduce((a,s)=>a+s.land[1],0)/n:0;
+    let C=null;if(n>=3){const c=[[0,0],[0,0]];L_.forEach(s=>{const d=[s.land[0]-mx,s.land[1]-my];c[0][0]+=d[0]*d[0];c[0][1]+=d[0]*d[1];c[1][1]+=d[1]*d[1]});C=[[c[0][0]/(n-1),c[0][1]/(n-1)],[c[0][1]/(n-1),c[1][1]/(n-1)]]}
+    if(C&&$('lEll').checked&&bo){o+=covEll(C,mx,my,sx,sy,sc,`fill="none" stroke="${g.color}" stroke-width="1.5" stroke-dasharray="2 3"`);const u=sx(my),v=sy(mx);o+=`<path d="M${u-6} ${v}h12M${u} ${v-6}v12" stroke="${g.color}" stroke-width="1.6"/>`}
+    const ser=B.every(q=>q.s.kind==='serve'),sp=B.filter(q=>q.s.spin).map(q=>q.s.spin),avg=a=>a.reduce((x,y)=>x+y,0)/a.length,inn=L_.filter(s=>{const c=bounceCall(s);return c&&c.inn}).length,nc=L_.filter(s=>{const c=bounceCall(s);return c&&c.close}).length,out=n-inn;
+    const cl=B.filter(q=>q.s.clearance!=null).map(q=>q.s.clearance*100);
+    const dd=[];
+    dd.push(['Bounces in · out',`${inn} · ${out}`]);dd.push(['Of those, too close to call',`${nc}`]);
+    if(n)dd.push([ser?'Past the service line':'Short of the baseline',`${(ser?my-18.285:23.77-my).toFixed(1)} m`]);
+    if(C)dd.push(['Spread, length · width (1 SD)',`${Math.sqrt(C[1][1]).toFixed(1)} · ${Math.sqrt(C[0][0]).toFixed(1)} m`]);
+    if(sp.length)dd.push(['Topspin, mean',`${rpm(avg(sp.map(p=>p.top)))} rpm`],['Sidespin, mean',`${rpm(avg(sp.map(p=>p.side)))} rpm`]);
+    if(cl.length)dd.push(['Net clearance, mean',`${avg(cl).toFixed(0)} cm`]);
+    st.push(`<div class="gr"><div class="gt"><span class="sw" style="background:${g.color}"></span>${esc(g.label)} (${B.length})</div><dl>${dd.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl></div>`)}
+  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Top view of the court: hit points, flights and first bounces of the strokes shown">${o}</svg>`;
+  $('landStats').innerHTML=st.join('')||'<p class="small">No strokes shown.</p>';
+  $('lKey').innerHTML=`<span><svg width="26" height="8"><line x1="1" y1="4" x2="25" y2="4" stroke="#c9d1e4" stroke-width="1.7"/></svg>tracked</span><span><svg width="26" height="8"><line x1="1" y1="4" x2="25" y2="4" stroke="#c9d1e4" stroke-width="1.4" stroke-dasharray="5 4"/></svg>extrapolated</span><span><svg width="10" height="10"><circle cx="5" cy="5" r="3.6" fill="none" stroke="#c9d1e4" stroke-width="1.5"/></svg>hit point</span><span><svg width="12" height="10"><circle cx="6" cy="5" r="4.2" fill="#c9d1e4"/></svg>first bounce (shading: 1 SD, fit plus tested error)</span><span><svg width="22" height="10"><ellipse cx="11" cy="5" rx="9.5" ry="4" fill="none" stroke="#c9d1e4" stroke-dasharray="2 3"/></svg>group spread, 1 SD</span>`}
+
+/* ---------- walkthrough: from pixels to 3D ---------- */
+const WT={zoom:{},img:.5,step:0,mo:2,joint:10,lens:1,flip:false,si:12,fps:30,top:0,side:0,spd:0,kp:true,fit:true,mask:1,model:1,_fit:true};
+let WD=null,CAMP=null;
+const JNAME={0:'Nose',6:'Right shoulder',8:'Right elbow',10:'Right wrist',11:'Left hip',14:'Right knee',15:'Left ankle'};
+const WT_STEPS=['Calibrate','Clock','Body','Racket','Ball','Checks'];
+const sub3=(a,b)=>a.map((v,i)=>v-b[i]),dot3=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],norm3=a=>{const n=Math.hypot(...a);return a.map(v=>v/n)},cross3=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+function camSetup(){CAMP={};for(const id of ['91','93']){const c=D_meta.camp[id],R=c.R,t=c.t;
+  const C=[0,1,2].map(j=>-(R[j]*t[0]+R[3+j]*t[1]+R[6+j]*t[2]));let rm=4;
+  for(let r2=0.01;r2<4;r2+=0.01)if(1+3*c.dist[0]*r2+5*c.dist[1]*r2*r2+7*(c.dist[4]||0)*r2*r2*r2<=0.05){rm=r2*0.92;break}   // where the radial lens model stops being monotonic
+  CAMP[id]={...c,C,rm}}}
+function proj(id,X,s=1){const c=CAMP[id],R=c.R,t=c.t;if(!X||!ok(X))return null;
+  const x=R[0]*X[0]+R[1]*X[1]+R[2]*X[2]+t[0],y=R[3]*X[0]+R[4]*X[1]+R[5]*X[2]+t[1],z=R[6]*X[0]+R[7]*X[1]+R[8]*X[2]+t[2];
+  if(z<0.05)return null;const xn=x/z,yn=y/z,r2=xn*xn+yn*yn;if(r2>c.rm)return null;const d=1+s*(c.dist[0]*r2+c.dist[1]*r2*r2+(c.dist[4]||0)*r2*r2*r2);
+  return[c.f*xn*d+c.cx,c.f*yn*d+c.cy]}
+function unproj(id,u,v){const c=CAMP[id],xd=(u-c.cx)/c.f,yd=(v-c.cy)/c.f;let xn=xd,yn=yd;
+  for(let i=0;i<25;i++){const r2=xn*xn+yn*yn,d=1+c.dist[0]*r2+c.dist[1]*r2*r2+(c.dist[4]||0)*r2*r2*r2;xn=xd/d;yn=yd/d}
+  const R=c.R,w=[R[0]*xn+R[3]*yn+R[6],R[1]*xn+R[4]*yn+R[7],R[2]*xn+R[5]*yn+R[8]],n=Math.hypot(...w);return w.map(q=>q/n)}
+const lerpL=(a,b,n=48)=>Array.from({length:n+1},(_,i)=>a.map((v,k)=>v+(b[k]-v)*i/n));
+function pathOf(id,pts,s=1){const out=[];let cur=[];for(const X of pts){const p=proj(id,X,s);if(p&&p[0]>-400&&p[0]<1840&&p[1]>-400&&p[1]<1480)cur.push(p);else{if(cur.length>1)out.push(cur);cur=[]}}
+  if(cur.length>1)out.push(cur);return out.map(c=>'M'+c.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join('L')).join('')}
+const COURT3=(()=>{const L=[];L.push([[0,0,0],[CW,0,0]],[[0,CL,0],[CW,CL,0]]);for(const x of [0,AL,CW-AL,CW])L.push([[x,0,0],[x,CL,0]]);
+  for(const y of [SERV,CL-SERV])L.push([[AL,y,0],[CW-AL,y,0]]);L.push([[CW/2,SERV,0],[CW/2,CL-SERV,0]],[[CW/2,0,0],[CW/2,0.1,0]],[[CW/2,CL,0],[CW/2,CL-0.1,0]]);return L})();
+const NET3=[[[-0.914,NETY,1.07],[CW/2,NETY,0.914]],[[CW/2,NETY,0.914],[CW+0.914,NETY,1.07]],[[-0.914,NETY,0],[-0.914,NETY,1.07]],[[CW+0.914,NETY,0],[CW+0.914,NETY,1.07]]];
+const camName=id=>id==='91'?'Camera 1':'Camera 2';
+// a camera picture with overlays in full-image pixel coordinates; crop: the full-resolution close-up around the player
+const wtU=(id,crop,vbw)=>(vbw||(crop?WD.moments[WT.mo].cams[id].crop[2]:1440))/Math.max(200,(($('wtFig')||{}).clientWidth||600)/2);   // image px per screen px
+/* scroll-wheel zoom on the walkthrough camera pictures: wheel zooms about the cursor, drag pans, double-click resets */
+function zoomFit(svg){const v0=svg.dataset.vb0.split(' ').map(Number),v=svg.viewBox.baseVal,z=v0[2]/v.width;svg.classList.toggle('zoomed',z>1.01);
+  const k=Math.pow(z,-0.75);svg.querySelectorAll('[stroke-width],circle[r],text').forEach(e=>{for(const[a,d]of[['stroke-width','zsw'],['r','zr'],['font-size','zfs']]){if(!e.hasAttribute(a))continue;if(e.dataset[d]==null)e.dataset[d]=e.getAttribute(a);e.setAttribute(a,(+e.dataset[d]*k).toFixed(2))}})}
+function zoomSet(svg,x,y,w,h){const v0=svg.dataset.vb0.split(' ').map(Number);w=Math.max(v0[2]/8,Math.min(v0[2],w));h=w*v0[3]/v0[2];
+  x=Math.max(v0[0],Math.min(v0[0]+v0[2]-w,x));y=Math.max(v0[1],Math.min(v0[1]+v0[3]-h,y));svg.setAttribute('viewBox',`${x} ${y} ${w} ${h}`);
+  WT.zoom[svg.dataset.zk]=w>=v0[2]-1e-6?null:[x,y,w,h];zoomFit(svg)}
+function bindZoom(root){
+  root.addEventListener('wheel',e=>{const svg=e.target.closest('.wt-pair svg');if(!svg)return;const v=svg.viewBox.baseVal,v0=svg.dataset.vb0.split(' ').map(Number);
+    if(e.deltaY>0&&v.width>=v0[2]-1e-6)return;e.preventDefault();const r=svg.getBoundingClientRect(),fx=(e.clientX-r.left)/r.width,fy=(e.clientY-r.top)/r.height;
+    const f=Math.exp(Math.max(-1,Math.min(1,e.deltaY*(e.deltaMode?0.05:0.0018)))),w=v.width*f,h=v.height*f;zoomSet(svg,v.x+fx*(v.width-w),v.y+fy*(v.height-h),w,h)},{passive:false});
+  let dr=null;root.addEventListener('pointerdown',e=>{const svg=e.target.closest('.wt-pair svg.zoomed');if(!svg||e.button)return;const v=svg.viewBox.baseVal;dr={svg,x:e.clientX,y:e.clientY,v:[v.x,v.y,v.width,v.height]};svg.classList.add('drag');svg.setPointerCapture(e.pointerId)});
+  root.addEventListener('pointermove',e=>{if(!dr)return;const r=dr.svg.getBoundingClientRect(),s=dr.v[2]/r.width;zoomSet(dr.svg,dr.v[0]-(e.clientX-dr.x)*s,dr.v[1]-(e.clientY-dr.y)*s,dr.v[2],dr.v[3])});
+  const up=()=>{if(dr){dr.svg.classList.remove('drag');dr=null}};root.addEventListener('pointerup',up);root.addEventListener('pointercancel',up);
+  root.addEventListener('dblclick',e=>{const svg=e.target.closest('.wt-pair svg');if(!svg)return;const v0=svg.dataset.vb0.split(' ').map(Number);zoomSet(svg,...v0)});
+  new MutationObserver(()=>root.querySelectorAll('.wt-pair svg.zoomed,.wt-pair svg[data-vb0]').forEach(svg=>{if(svg.viewBox.baseVal.width<svg.dataset.vb0.split(' ').map(Number)[2]-1e-6)zoomFit(svg)})).observe(root,{childList:true,subtree:true})}
+const still=(id,inner,crop,vbo)=>{const c=WD.moments[WT.mo].cams[id].crop,vb=vbo?vbo.join(' '):crop?c.join(' '):'0 0 1440 1080',im=crop?`<image class="wt-frame" opacity="${WT.img}" href="wt/m${WT.mo}_c${id}_crop.jpg?v=${SPRV}" x="${c[0]}" y="${c[1]}" width="${c[2]}" height="${c[3]}"/>`:`<image class="wt-frame" opacity="${WT.img}" href="wt/m${WT.mo}_c${id}.jpg?v=${SPRV}" width="1440" height="1080"/>`;
+  const zk=`${WT.step}:${WT.mo}:${id}`,zv=WT.zoom[zk];
+  return `<figure><svg viewBox="${zv?zv.join(' '):vb}" data-vb0="${vb}" data-zk="${zk}" role="img" aria-label="${camName(id)} picture with overlays">${im}${inner}</svg><figcaption>${camName(id)} · frame ${WD.moments[WT.mo].cams[id].frame}</figcaption></figure>`};
+const moChips=()=>`<div class="row"><span>Moment</span><div class="seg" id="wtMo">${WD.moments.map((m,i)=>`<button data-v="${i}" aria-pressed="${i===WT.mo}">${m.name}</button>`).join('')}</div></div><div class="row"><span>Video frame</span><input type="range" id="wtImg" min="0" max="1" step="0.01" value="${WT.img}" aria-label="Video frame opacity"><output id="wtImgO">${Math.round(WT.img*100)}% opaque</output></div>`;
+// video-frame opacity: fade the camera picture to bring out what is drawn over it (court lines, keypoints, masks)
+document.addEventListener('input',e=>{if(e.target.id!=='wtImg')return;WT.img=+e.target.value;$('wtImgO').textContent=`${Math.round(WT.img*100)}% opaque`;
+  document.querySelectorAll('#wt image.wt-frame').forEach(x=>x.setAttribute('opacity',WT.img))});
+function racketOutline(c,flip){if(!c.butt||!c.tip)return null;const B=c.butt,ey=norm3(sub3(c.tip,B));
+  let x=c.ex?c.ex.slice():[1,0,0];const dd=dot3(x,ey);x=norm3(x.map((v,i)=>v-dd*ey[i]));if(flip)x=x.map(v=>-v);
+  const z=cross3(x,ey),O=B.map((v,i)=>v+ey[i]*HC),hoop=[];for(let i=0;i<=64;i++){const a=i/64*Math.PI*2;hoop.push(O.map((v,k)=>v+Math.cos(a)*HB*x[k]+Math.sin(a)*HA*ey[k]))}
+  return{hoop,handle:[B,O.map((v,k)=>v-HA*ey[k])],O,n:O.map((v,k)=>v+0.3*z[k])}}
+function rayMiss(o1,d1,o2,d2){const w=sub3(o1,o2),a=dot3(d1,d1),b=dot3(d1,d2),c=dot3(d2,d2),d=dot3(d1,w),e=dot3(d2,w),den=a*c-b*b;const s=(b*e-c*d)/den,t=(a*e-b*d)/den;
+  const p=o1.map((v,i)=>v+s*d1[i]),q=o2.map((v,i)=>v+t*d2[i]);return{miss:Math.hypot(...sub3(p,q)),mid:p.map((v,i)=>(v+q[i])/2)}}
+/* flight model, same as spinfit.py (units: m and frames) */
+const RB_=0.0335,KK_=0.5*1.2*Math.PI*RB_*RB_/0.0577;
+function accB(v,w,G){const s=Math.hypot(...v),wn=Math.hypot(...w);if(wn<1e-9)return[-KK_*0.55*s*v[0],-KK_*0.55*s*v[1],-G-KK_*0.55*s*v[2]];
+  const r=s/(RB_*wn),cl=1/(2+r),cd=0.55+1/Math.pow(22.5+4.2*Math.pow(r,2.5),0.4),wh=w.map(q=>q/wn),cx=cross3(wh,v);
+  return[0,1,2].map(k=>-KK_*cd*s*v[k]+KK_*cl*s*cx[k]-(k===2?G:0))}
+function flyB(p0,v0,w,t0,tmax){const G=9.81/(FPS*FPS),h=0.125;let p=p0.slice(),v=v0.slice(),t=t0;const out=[[t,...p]];
+  const add=(a,b,s)=>a.map((q,i)=>q+s*b[i]);
+  while(t<tmax){const k1v=accB(v,w,G),k1p=v,k2v=accB(add(v,k1v,h/2),w,G),k2p=add(v,k1v,h/2),k3v=accB(add(v,k2v,h/2),w,G),k3p=add(v,k2v,h/2),k4v=accB(add(v,k3v,h),w,G),k4p=add(v,k3v,h);
+    const np=p.map((q,i)=>q+h/6*(k1p[i]+2*k2p[i]+2*k3p[i]+k4p[i])),nv=v.map((q,i)=>q+h/6*(k1v[i]+2*k2v[i]+2*k3v[i]+k4v[i]));
+    if(np[2]<=RB_){const f=(p[2]-RB_)/(p[2]-np[2]);out.push([t+f*h,...p.map((q,i)=>q+f*(np[i]-q))]);return{pts:out,land:true}}
+    p=np;v=nv;t+=h;out.push([t,...p])}
+  return{pts:out,land:false}}
+function spinAxes(v){const vh=norm3(v),lat=norm3(cross3(vh,[0,0,1])),up=cross3(lat,vh);return{vh,lat,up}}
+const RPM=()=>2*Math.PI/60/FPS;   // rpm -> rad/frame
+function wtStroke(){const s=serves[WT.si];if(!s||!s.spin||!s.spin.v0)return null;const v=s.spin.v0,A=spinAxes(v),w=s.spin.w;
+  return{s,v,A,top:-dot3(A.lat,w)/RPM(),side:dot3(A.up,w)/RPM(),rifle:dot3(A.vh,w)}}
+
+const WT_TXT=[
+ {h:'Put both cameras on the court',lead:'Every 3D measurement starts with knowing exactly where each camera stands, where it points, and how its lens bends the picture.',
+  p:[`A camera turns a 3D point into a pixel in two moves: a pinhole projection (its position, orientation and focal length) and a lens distortion that pulls the edges of a wide-angle picture inward. Both were solved from things whose true 3D shape is known: the court lines, about 5,000 body keypoints seen by both cameras at the same instant, and the ball tosses, which must follow a parabola under gravity.`,
+     `The lime lines are the court and the blue lines the net tape and posts (the only rigid parts of the net), drawn from that calibration. Slide the lens model to zero to see the pure pinhole: straight lines no longer sit on the curved lines in the picture. Court lines are matched at their centres, half a line width inside the measured outer edges. Each camera has its own lens model; camera 2's wide lens needs a third distortion term to bend the image edge correctly, where its net post, net tape and the end of the alley line sit.`]},
+ {h:'Find the true clock',lead:'The video files say 30 frames a second. Gravity says otherwise.',
+  p:[`A tossed ball falls at 9.81 m/s². A parabola fitted to serve 1's toss gives its bend per frame²; turning that into seconds needs the frame rate. Slide it: at the 30 fps written in the files the ball would fall at only <b id="wtG30"></b> m/s². It takes 38.8 fps to make gravity right, and every speed and time on this page uses that rate.`,
+     `The two cameras also started at different moments. Matching the wrist's height above the hips in both views gives the offset, refined jointly with the calibration to 18.77 frames. Each frame keeps its own exact time, so camera 2's frames fall between camera 1's and the fits get about 78 views a second.`]},
+ {h:'Body: two flat skeletons, one 3D skeleton',lead:'A pose detector finds 17 joints in each picture. A joint seen by one camera is only a ray in space; the rays from two cameras cross at the joint.',
+  p:[`Dots are what the detector found (YOLO11-pose; a whole-body model, RTMW, adds the feet); hollow dots are low-confidence. Lines are the fitted 3D skeleton projected back into each camera. Pick a joint: the top view shows the ray from each camera through its detected pixel, and the fitted joint where they meet.`,
+     `The fit isn't frame by frame. Each joint is a smooth curve in time (a cubic spline with a knot every frame) fitted to every detection from both cameras at its exact capture time, with fixed bone lengths, a penalty on jerky motion, and limits on how far elbows and knees bend. The knots sit one per frame: the two cameras' frames interleave, camera 2's falling a quarter frame from camera 1's, and closer knots would let the curve zig-zag between the two cameras' small disagreements, a jitter no real wrist makes. Points the two cameras disagree on are down-weighted. Bone lengths hold to under 1 cm, and the smooth curves can be drawn at 4× the capture rate.`]},
+ {h:'Racket: fit a known shape to its outline',lead:'The racket is thin and blurred, so it has no keypoints. But its shape is known exactly, and its outline is distinctive.',
+  p:[`A segmentation model (YOLO11-seg) outlines the racket in each frame (in camera 2, SAM 2 tracking seeded from hand labels): the orange fill. A rigid 3D model of the HEAD Radical MP (68.6 cm long, elliptical 630 cm² head) is moved in all 6 degrees of freedom until its projected outline, the lime line, matches the masks in both cameras at once, again as one smooth curve in time.`,
+     `Outlines alone are ambiguous. Press <i>Turn 180°</i>: the outline doesn't change, only the face direction flips. And the masks can miss or shrink: at contact camera 2 sees the racket only as a faint smear, so its mask there is a small patch where the frame is still visible. There the fit leans on other evidence: the butt stays in the hand from the body fit (within about 7 cm of the wrist), the motion stays smooth, the ball sits on the string plane at contact, and hand-labelled frames pull it to where people marked it.`]},
+ {h:'Ball: detect, fly, extrapolate',lead:'The ball is a few pixels wide and smeared into a streak, so it is found by motion and then explained by physics.',
+  p:[`In each video, subtracting neighbouring frames leaves small moving blobs; ball-yellow ones are kept, and blobs that move with the body or sit on the strings are dropped. Runs that follow a ballistic curve are matched between the cameras. Then one 3D flight (launch point, velocity, spin) is fitted to every detection in both views at once, with gravity, air drag and the Magnus force from spin: <code>a = g − k·C<sub>D</sub>|v|v + k·C<sub>L</sub>|v|(ω̂×v)</code>.`,
+     `Move the spin. Dots mark the stretch the cameras track, and a spin that bends the path away from them is ruled out: that is how spin is measured. Past the last tracked frame the same physics flies the ball to its first bounce. Hiding half of each flight and predicting it showed those bounces are good to about a metre in depth.`]},
+ {h:'How we know it works',lead:'Each piece was checked against something measured independently: hand-labelled frames, gravity, constant bone lengths, and held-out data.',
+  p:[`Errors are in pixels of the 1440 × 1080 pictures. At the player, one pixel is about <b id="wtPx"></b> cm for camera 1 and <b id="wtPx2"></b> cm for camera 2. Depth along a camera's line of sight is less certain than that, which is why two cameras looking from opposite net posts matter.`,
+     `Still weak: camera 2's racket masks come mostly from SAM 2 tracking seeded at the labels (the segmenter rarely finds the racket there), the fit drifts from the masks on about 1 frame in 20, mostly in the blur just after contact, the contact point on the strings is good to several cm, and bounces past the net rest on flight the cameras never see.`]}];
+
+function wtNav(){$('wtNav').innerHTML=WT_STEPS.map((n,i)=>`<button role="tab" aria-pressed="${i===WT.step}" aria-selected="${i===WT.step}" data-i="${i}"><b>${i+1}</b><span>${n}</span></button>`).join('');
+  $('wtNav').querySelectorAll('button').forEach(b=>b.onclick=()=>{WT.step=+b.dataset.i;wtShow()})}
+function wtShow(){wtNav();const T_=WT_TXT[WT.step];
+  $('wtTxt').innerHTML=`<h3 class="k">${T_.h}</h3><p class="lead">${T_.lead}</p><div class="wt-ctl" id="wtCtl"></div>${T_.p.map(x=>`<p>${x}</p>`).join('')}<div class="wt-nums" id="wtNums"></div>`;
+  $('wtFig').innerHTML='';[wtCal,wtClock,wtBody,wtRacket,wtBall,wtChecks][WT.step](true)}
+function bindSeg(id,fn){const el=$(id);if(el)el.querySelectorAll('button').forEach(b=>b.onclick=()=>fn(b.dataset.v))}
+const nums=a=>{$('wtNums').innerHTML=a.map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('')};
+function topFrame(el,xr,yr,Hmax){const W=el.clientWidth||600,H=Math.round(Math.min(Hmax,W*0.45)),pad=16,sc=Math.min((W-2*pad)/(xr[1]-xr[0]),(H-2*pad)/(yr[1]-yr[0]));
+  const ox=(W-sc*(xr[1]-xr[0]))/2,oy=(H-sc*(yr[1]-yr[0]))/2;return{W,H,sc,X:p=>ox+(p[1]-xr[0])*sc,Y:p=>oy+(p[0]-yr[0])*sc}}   // court y to the right, court x downward
+
+function wtCal(init){if(init){$('wtCtl').innerHTML=moChips()+`<div class="row"><span>Lens model</span><input type="range" id="wtLens" min="0" max="1" step="0.01" value="${WT.lens}" aria-label="Lens distortion strength"><output id="wtLensO"></output></div>`;
+    bindSeg('wtMo',v=>{WT.mo=+v;wtCal(true)});$('wtLens').oninput=e=>{WT.lens=+e.target.value;wtCal(false)};
+    const h=id=>CAMP[id].C[2].toFixed(1);nums([['≈1 px','calibration reprojection error'],[`${h('91')} m`,'camera 1 height'],[`${h('93')} m`,'camera 2 height'],[`${Math.round(CAMP['91'].f)} · ${Math.round(CAMP['93'].f)}`,'focal lengths, px']])}
+  $('wtLensO').textContent=WT.lens<0.005?'pinhole only':`${Math.round(WT.lens*100)}% of fitted`;
+  const ov=id=>`<path d="${COURT3.map(([a,b])=>pathOf(id,lerpL(a,b),WT.lens)).join('')}" fill="none" stroke="#d8f02b" stroke-width="3.5" stroke-linecap="round" opacity=".9"/><path d="${NET3.map(([a,b])=>pathOf(id,lerpL(a,b),WT.lens)).join('')}" fill="none" stroke="#86aaf7" stroke-width="3.5" opacity=".95"/>`;
+  if(!$('wtTop'))$('wtFig').innerHTML=`<div class="wt-pair" id="wtPair"></div><div class="wt-plot" id="wtTop"></div><p class="wt-hint">Top view: where the calibration puts each camera, and the left and right edges of what it sees.</p>`;
+  $('wtPair').innerHTML=still('91',ov('91'))+still('93',ov('93'));
+  const el=$('wtTop'),F=topFrame(el,[-3,CL+1],[-2.5,CW+2.5],260),X=F.X,Y=F.Y;
+  let o=`<rect x="${X([0,0])}" y="${Y([0,0])}" width="${CL*F.sc}" height="${CW*F.sc}" fill="#22305a"/>`;
+  o+=COURT3.map(([a,b])=>`<line x1="${X(a)}" y1="${Y(a)}" x2="${X(b)}" y2="${Y(b)}" stroke="#6d7ca3" stroke-width="1"/>`).join('')+`<line x1="${X([-0.9,NETY])}" y1="${Y([-0.9,NETY])}" x2="${X([CW+0.9,NETY])}" y2="${Y([CW+0.9,NETY])}" stroke="#a4afca" stroke-width="2"/>`;
+  for(const id of ['91','93']){const C=CAMP[id].C;for(const u of [0,1440]){const d=unproj(id,u,540),L=14,E=[C[0]+d[0]*L,C[1]+d[1]*L];o+=`<line x1="${X(C)}" y1="${Y(C)}" x2="${X(E)}" y2="${Y(E)}" stroke="#f2a07b" stroke-width="1.3" stroke-dasharray="5 4"/>`}
+    o+=`<circle cx="${X(C)}" cy="${Y(C)}" r="5" fill="#f2a07b"/><text x="${X(C)+8}" y="${Y(C)+(C[0]>5?16:-8)}" style="fill:var(--fg)">${camName(id)}</text>`}
+  const pl=WD.moments[WT.mo].cams['91'].body[11];if(pl)o+=`<circle cx="${X(pl)}" cy="${Y(pl)}" r="5" fill="#86aaf7"/><text x="${X(pl)+8}" y="${Y(pl)+4}">player</text>`;
+  el.innerHTML=`<svg width="${F.W}" height="${F.H}" viewBox="0 0 ${F.W} ${F.H}" role="img" aria-label="Top view of the court with both cameras and their fields of view">${o}</svg>`}
+
+function wtToss(){const c=Math.round(serves[0].contact),pts=[];for(let f=c-45;f<c;f++){const b=P(ballAll,f);if(ok(b)&&b[2]>0.4)pts.push([f,b[2]])}
+  let best=null;for(let i=0;i<pts.length;i++){let j=i;while(j+1<pts.length&&pts[j+1][0]===pts[j][0]+1)j++;if(!best||j-i>best[1]-best[0])best=[i,j];i=j}
+  const P_=pts.slice(best[0],best[1]+1),f0=P_[0][0];   // least squares z = a x^2 + b x + c, x = frames from the first toss frame
+  const S=[0,0,0,0,0],R=[0,0,0];for(const[f,z]of P_){const x=f-f0;S[0]++;S[1]+=x;S[2]+=x*x;S[3]+=x**3;S[4]+=x**4;R[0]+=z;R[1]+=x*z;R[2]+=x*x*z}
+  const M=[[S[4],S[3],S[2]],[S[3],S[2],S[1]],[S[2],S[1],S[0]]],rhs=[R[2],R[1],R[0]],det=m=>m[0][0]*(m[1][1]*m[2][2]-m[1][2]*m[2][1])-m[0][1]*(m[1][0]*m[2][2]-m[1][2]*m[2][0])+m[0][2]*(m[1][0]*m[2][1]-m[1][1]*m[2][0]);
+  const D0=det(M),sol=[0,1,2].map(k=>det(M.map((r,i)=>r.map((v,j)=>j===k?rhs[i]:v)))/D0);return{pts:P_,f0,a:sol[0],b:sol[1],c:sol[2]}}
+function wtClock(init){const tz=WT._toss||(WT._toss=wtToss());
+  if(init){$('wtCtl').innerHTML=`<div class="row"><span>Frame rate</span><input type="range" id="wtFps" min="24" max="48" step="0.1" value="${WT.fps}" aria-label="Assumed frame rate"><output id="wtFpsO"></output></div><div class="row"><span></span><div class="seg"><button id="wtF30">30 fps, as the files say</button><button id="wtF39">38.8 fps, true rate</button></div></div>`;
+    $('wtFps').oninput=e=>{WT.fps=+e.target.value;wtClock(false)};$('wtF30').onclick=()=>{WT.fps=30;$('wtFps').value=30;wtClock(false)};$('wtF39').onclick=()=>{WT.fps=+FPS.toFixed(1);$('wtFps').value=WT.fps;wtClock(false)};
+    $('wtG30').textContent=(-2*tz.a*900).toFixed(1);nums([[`${FPS.toFixed(1)} fps`,'true capture rate'],[`${LAG.toFixed(2)} fr`,'camera 2 behind camera 1'],[`${tz.pts.length}`,'toss frames in the fit']])}
+  const g=-2*tz.a*WT.fps*WT.fps,good=Math.abs(g-9.81)<0.15;$('wtFpsO').textContent=`${WT.fps.toFixed(1)} fps`;
+  if(!$('wtClk'))$('wtFig').innerHTML=`<div class="wt-plot" id="wtClk"></div><p class="wt-hint">Serve 1's toss. Dots: the ball's height at each camera-1 frame. Line: the parabola through them. Its time axis depends on the frame rate you choose.</p><div class="wt-plot" id="wtTicks"></div><p class="wt-hint">The two clocks over 0.15 s: each camera-2 frame lands ${((LAG%1)*1000/FPS).toFixed(0)} ms after a camera-1 frame, so between them the fits see the motion every ${((1-LAG%1)*1000/FPS).toFixed(0)} or ${((LAG%1)*1000/FPS).toFixed(0)} ms instead of every ${(1000/FPS).toFixed(0)}.</p>`;
+  {const el=$('wtTicks'),W=el.clientWidth||600,H=92,l=84,r=16,span=0.15,X=s=>l+s/span*(W-l-r);let o='';
+   for(const[row,off,lab,col]of [[0,0,'Camera 1','#d8f02b'],[1,(LAG%1)/FPS,'Camera 2','#86aaf7']]){const y=24+row*36;o+=`<text x="${l-10}" y="${y+4}" text-anchor="end" style="fill:var(--fg)">${lab}</text><line x1="${l}" x2="${W-r}" y1="${y}" y2="${y}" stroke="var(--line)"/>`;
+     for(let k=0;off+k/FPS<=span;k++)o+=`<rect x="${X(off+k/FPS)-2}" y="${y-9}" width="4" height="18" rx="1" fill="${col}"/>`}
+   for(let ms=0;ms<=150;ms+=50)o+=`<text x="${X(ms/1000)}" y="${H-4}" text-anchor="middle">${ms} ms</text>`;
+   el.innerHTML=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Frame times of both cameras">${o}</svg>`}
+  const el=$('wtClk'),W=el.clientWidth||600,H=Math.round(Math.min(380,Math.max(260,W*0.55))),l=48,r=16,t=30,b=36;
+  const n=tz.pts.length,dur=(tz.pts[n-1][0]-tz.f0),tmax=Math.ceil(dur/24*4)/4,X=s=>l+s/tmax*(W-l-r),zs=tz.pts.map(p=>p[1]),zr=[Math.floor(Math.min(...zs)*2)/2,Math.ceil((Math.max(...zs)+0.1)*2)/2],Y=z=>t+(zr[1]-z)/(zr[1]-zr[0])*(H-t-b);
+  let o='';for(let s=0;s<=tmax+1e-9;s+=0.25)o+=`<line x1="${X(s)}" x2="${X(s)}" y1="${t}" y2="${H-b}" stroke="var(--line)"/><text x="${X(s)}" y="${H-b+16}" text-anchor="middle">${s.toFixed(2)} s</text>`;
+  for(let z=zr[0];z<=zr[1]+1e-9;z+=0.5)o+=`<line x1="${l}" x2="${W-r}" y1="${Y(z)}" y2="${Y(z)}" stroke="var(--line)"/><text x="${l-6}" y="${Y(z)+4}" text-anchor="end">${z.toFixed(1)} m</text>`;
+  let d='';for(let i=0;i<=60;i++){const x=dur*i/60;d+=(i?'L':'M')+X(x/WT.fps).toFixed(1)+' '+Y(tz.a*x*x+tz.b*x+tz.c).toFixed(1)}
+  o+=`<path d="${d}" fill="none" stroke="${good?'#d8f02b':'#f2a07b'}" stroke-width="2.5"/>`+tz.pts.map(([f,z])=>`<circle cx="${X((f-tz.f0)/WT.fps)}" cy="${Y(z)}" r="4" fill="#d8f02b" stroke="#111829"/>`).join('');
+  o+=`<text x="${W-r}" y="${t-10}" text-anchor="end" style="font:600 15px Sora,sans-serif;fill:${good?'#d8f02b':'#f2a07b'}">gravity at this rate: ${g.toFixed(2)} m/s²${good?' ✓':''}</text>`;
+  el.innerHTML=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Toss height against time">${o}</svg>`}
+
+function wtBody(init){const mo=WD.moments[WT.mo];
+  if(init){$('wtCtl').innerHTML=moChips()+`<div class="row"><span>Joint</span><div class="seg" id="wtJ">${Object.entries(JNAME).map(([j,n])=>`<button data-v="${j}" aria-pressed="${+j===WT.joint}">${n}</button>`).join('')}</div></div><div class="row"><span>Show</span><label><input type="checkbox" id="wtKp" ${WT.kp?'checked':''}> Detector points</label><label><input type="checkbox" id="wtFit" ${WT.fit?'checked':''}> Fitted 3D skeleton</label></div>`;
+    bindSeg('wtMo',v=>{WT.mo=+v;wtBody(true)});bindSeg('wtJ',v=>{WT.joint=+v;wtBody(true)});$('wtKp').onchange=e=>{WT.kp=e.target.checked;wtBody(false)};$('wtFit').onchange=e=>{WT.fit=e.target.checked;wtBody(false)}}
+  const ov=id=>{const c=mo.cams[id],u=wtU(id,true);let o='';
+    if(WT.fit){const p=c.body.map(X=>proj(id,X));o+=EDGES.filter(([a,b])=>a<17&&b<17&&p[a]&&p[b]).map(([a,b])=>`<line x1="${p[a][0]}" y1="${p[a][1]}" x2="${p[b][0]}" y2="${p[b][1]}" stroke="${HIT.has(a)&&HIT.has(b)?'#86aaf7':'#f1f4f9'}" stroke-width="${2.4*u}" stroke-linecap="round"/>`).join('')}
+    if(WT.kp)o+=c.kp.map(([x,y,s])=>s>0.5?`<circle cx="${x}" cy="${y}" r="${3.4*u}" fill="#d8f02b" stroke="#111829" stroke-width="${u}"/>`:`<circle cx="${x}" cy="${y}" r="${3.4*u}" fill="none" stroke="#d8f02b" stroke-width="${1.4*u}"/>`).join('');
+    const k=c.kp[WT.joint];o+=`<circle cx="${k[0]}" cy="${k[1]}" r="${9*u}" fill="none" stroke="#f2a07b" stroke-width="${2.2*u}"/>`;return o};
+  if(!$('wtRay'))$('wtFig').innerHTML=`<div class="wt-pair" id="wtPair"></div><div class="wt-plot" id="wtRay"></div><p class="wt-hint" id="wtRayH"></p>`;
+  $('wtPair').innerHTML=still('91',ov('91'),true)+still('93',ov('93'),true);
+  $('wtRayH').textContent=`Top view. Dashed: the ray from each camera through the detected ${JNAME[WT.joint].toLowerCase()}. Coral dot: the fitted 3D joint.`;
+  const rays=['91','93'].map(id=>{const k=mo.cams[id].kp[WT.joint];return{id,o:CAMP[id].C,d:unproj(id,k[0],k[1])}});
+  const J=mo.cams['91'].body[WT.joint],rm=rayMiss(rays[0].o,rays[0].d,rays[1].o,rays[1].d);
+  const el=$('wtRay'),F=topFrame(el,[-2.5,NETY+1.5],[-2,CW+2],300),X=F.X,Y=F.Y;
+  let o=`<rect x="${X([0,0])}" y="${Y([0,0])}" width="${NETY*F.sc}" height="${CW*F.sc}" fill="#22305a"/>`+COURT3.filter(([a])=>a[1]<NETY).map(([a,b])=>{const b2=[b[0],Math.min(b[1],NETY)];return`<line x1="${X(a)}" y1="${Y(a)}" x2="${X(b2)}" y2="${Y(b2)}" stroke="#6d7ca3" stroke-width="1"/>`}).join('');
+  o+=`<line x1="${X([-0.9,NETY])}" y1="${Y([-0.9,NETY])}" x2="${X([CW+0.9,NETY])}" y2="${Y([CW+0.9,NETY])}" stroke="#86aaf7" stroke-width="2"/>`;
+  for(const r of rays){const L=(ok(J)?Math.hypot(...sub3(J,r.o)):12)*1.25,E=r.o.map((v,i)=>v+r.d[i]*L);o+=`<line x1="${X(r.o)}" y1="${Y(r.o)}" x2="${X(E)}" y2="${Y(E)}" stroke="#d8f02b" stroke-width="1.6" stroke-dasharray="6 4"/><circle cx="${X(r.o)}" cy="${Y(r.o)}" r="5" fill="#f2a07b"/><text x="${X(r.o)-8}" y="${Y(r.o)+(r.o[0]>5?18:-8)}" text-anchor="end" style="fill:var(--fg)">${camName(r.id)}</text>`}
+  if(ok(J))o+=`<circle cx="${X(J)}" cy="${Y(J)}" r="6" fill="#f2a07b" stroke="#111829" stroke-width="2"/>`;
+  el.innerHTML=`<svg width="${F.W}" height="${F.H}" viewBox="0 0 ${F.W} ${F.H}" role="img" aria-label="Top view of the two camera rays meeting at the joint">${o}</svg>`;
+  const res=['91','93'].map(id=>{const k=mo.cams[id].kp[WT.joint],p=proj(id,mo.cams[id].body[WT.joint]);return p?Math.hypot(p[0]-k[0],p[1]-k[1]):NaN});
+  if(rm.miss>0.15)$('wtRayH').textContent+=` Here the rays miss by ${(rm.miss*100).toFixed(0)} cm. The two pictures are ${(Math.abs(mo.cams['91'].t-mo.cams['93'].t)/FPS*1000).toFixed(0)} ms apart, which moves a fast joint a few cm at most; the rest is a detection that is off (the fitted joint is ${res[0].toFixed(0)} px from camera 1's point and ${res[1].toFixed(0)} px from camera 2's). Fitting the whole motion at once lets the smooth curve overrule a bad detection.`;
+  nums([[`${(rm.miss*100).toFixed(0)} cm`,'closest gap between the two rays'],[`${res[0].toFixed(0)} · ${res[1].toFixed(0)} px`,'fit to detection, camera 1 · 2'],[ok(J)?`${J[2].toFixed(2)} m`:'—','fitted joint height'],['<1 cm','bone-length jitter']])}
+
+function wtRacket(init){const mo=WD.moments[WT.mo];
+  if(init){$('wtCtl').innerHTML=moChips()+`<div class="row"><span>Racket mask</span><input type="range" id="wtMk" min="0" max="1" step="0.01" value="${WT.mask}" aria-label="Racket mask opacity"><output id="wtMkO">${Math.round(WT.mask*100)}% opaque</output></div><div class="row"><span>Fitted model</span><input type="range" id="wtMd" min="0" max="1" step="0.01" value="${WT.model}" aria-label="Fitted racket model opacity"><output id="wtMdO">${Math.round(WT.model*100)}% opaque</output></div><div class="row"><span>Ambiguity</span><button id="wtFlip" aria-pressed="${WT.flip}">Turn 180° about the handle</button></div>`;
+    bindSeg('wtMo',v=>{WT.mo=+v;wtRacket(true)});const opa=(id,key,cls)=>{$(id).oninput=e=>{WT[key]=+e.target.value;$(id+'O').textContent=`${Math.round(WT[key]*100)}% opaque`;document.querySelectorAll('#wtFig .'+cls).forEach(g=>g.setAttribute('opacity',WT[key]))}};
+    opa('wtMk','mask','wtMkG');opa('wtMd','model','wtMdG');
+    $('wtFlip').onclick=()=>{WT.flip=!WT.flip;$('wtFlip').setAttribute('aria-pressed',WT.flip);wtRacket(false)};
+    {const a=CHK&&CHK.all&&CHK.all.tip,h=CHK&&CHK.held&&CHK.held.tip;
+    nums([['6 DOF','position and orientation, per instant'],[a?`${a[0]} px`:'1.4 px',`tip error at ${a?a[1]:319} labelled frames`],[h?`${h[0]} px`:'3.5 px','tip error at labels the fit never saw']])}}
+  // close-up on the racket: the box around its drawn outline and mask, 4:3, kept inside the saved crop
+  const vbR=id=>{const c=mo.cams[id],R_=racketOutline(c,false),pts=[...(c.mask||[])];if(R_)for(const X of [...R_.hoop,...R_.handle]){const p=proj(id,X);if(p)pts.push(p)}
+    const cr=c.crop;if(pts.length<3)return cr;let x0=Math.min(...pts.map(p=>p[0])),x1=Math.max(...pts.map(p=>p[0])),y0=Math.min(...pts.map(p=>p[1])),y1=Math.max(...pts.map(p=>p[1]));
+    let h=Math.max((y1-y0)*2.8,(x1-x0)*2.8*0.75,150),w=h*4/3;if(w>cr[2]||h>cr[3])return cr;const cx=(x0+x1)/2,cy=(y0+y1)/2;
+    return[Math.min(Math.max(cx-w/2,cr[0]),cr[0]+cr[2]-w),Math.min(Math.max(cy-h/2,cr[1]),cr[1]+cr[3]-h),w,h].map(v=>+v.toFixed(1))};
+  const VB={'91':vbR('91'),'93':vbR('93')};
+  const ov=id=>{const c=mo.cams[id],u=wtU(id,true,VB[id][2]);let o=`<defs><marker id="wtArr${id}" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#86aaf7"/></marker></defs>`;
+    o+=`<g class="wtMkG" opacity="${WT.mask}">`;
+    if(c.mask)o+=`<path d="M${c.mask.map(p=>p.join(' ')).join('L')}Z" fill="#ff9440" fill-opacity=".42" stroke="#ff9440" stroke-width="${u}"/>`;
+    if(!c.mask)o+=`<text x="${VB[id][0]+VB[id][2]/2}" y="${VB[id][1]+VB[id][3]-8*u}" text-anchor="middle" style="font:600 ${13*u}px Inter,sans-serif;fill:#ff9440;paint-order:stroke;stroke:#000;stroke-width:${3*u}px">no racket mask in this frame</text>`;
+    const R_=racketOutline(c,WT.flip);o+=`</g><g class="wtMdG" opacity="${WT.model}">`;if(R_){o+=`<path d="${pathOf(id,R_.hoop)}${pathOf(id,R_.handle)}" fill="none" stroke="#d8f02b" stroke-width="${2.2*u}"/>`;const a=proj(id,R_.O),b=proj(id,R_.n);
+      if(a&&b)o+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#86aaf7" stroke-width="${2.6*u}" marker-end="url(#wtArr${id})"/>`}
+    o+='</g>';
+    if(c.ball){const p=proj(id,c.ball);if(p)o+=`<circle cx="${p[0]}" cy="${p[1]}" r="${6*u}" fill="none" stroke="#d8f02b" stroke-width="${1.6*u}"/>`}
+    return o};
+  $('wtFig').innerHTML=`<div class="wt-pair">${still('91',ov('91'),true,VB['91'])}${still('93',ov('93'),true,VB['93'])}</div><div class="wt-plot">${racketDiagram()}</div><p class="wt-hint">Orange: the racket mask (from the segmentation model, or in camera 2 from SAM 2 tracking seeded by nearby hand labels). Lime outline: the 3D racket model drawn into each camera. Blue arrow: where the string face points${WT.flip?' (turned 180°: same outline, opposite face)':''}. Lime ring: the fitted ball.</p>`}
+
+
+// the racket model, to scale: what the fit moves around (6 numbers per instant: 3 for position, 3 for orientation)
+function racketDiagram(){const W=560,H=284,sc=420/0.686,x0=40,yc=112,X=y=>x0+y*sc,Yv=x=>yc+x*sc;   // racket drawn lying down: handle left, tip right
+  let o=`<path d="M${X(0)} ${Yv(-0.016)}H${X(HC-HA)}V${Yv(0.016)}H${X(0)}Z" fill="#ff9440" opacity=".55"/>`;
+  o+=`<ellipse cx="${X(HC)}" cy="${yc}" rx="${HA*sc}" ry="${HB*sc}" fill="none" stroke="#ff9440" stroke-width="3"/><ellipse cx="${X(HC)}" cy="${yc}" rx="${0.163*sc}" ry="${0.123*sc}" fill="#ff9440" fill-opacity=".14" stroke="#ff9440" stroke-opacity=".5"/>`;
+  for(let i=-5;i<=5;i++){const yy=i*0.02;const half=0.163*Math.sqrt(Math.max(0,1-(yy/0.123)**2));o+=`<line x1="${X(HC-half)}" x2="${X(HC+half)}" y1="${Yv(yy)}" y2="${Yv(yy)}" stroke="#ff9440" stroke-opacity=".25"/>`}
+  for(let i=-7;i<=7;i++){const xx=i*0.02;const half=0.123*Math.sqrt(Math.max(0,1-(xx/0.163)**2));o+=`<line y1="${Yv(-half)}" y2="${Yv(half)}" x1="${X(HC+xx)}" x2="${X(HC+xx)}" stroke="#ff9440" stroke-opacity=".25"/>`}
+  const dot=(y,lab,dy)=>`<circle cx="${X(y)}" cy="${yc}" r="5" fill="#d8f02b" stroke="#111829" stroke-width="2"/><text x="${X(y)}" y="${yc+dy}" text-anchor="middle" style="fill:var(--fg)">${lab}</text>`;
+  o+=dot(0,'butt',-14)+dot(HC-HA,'bridge',-14);
+  o+=`<circle cx="${X(HC+HA)}" cy="${yc}" r="5" fill="#d8f02b" stroke="#111829" stroke-width="2"/><text x="${X(HC+HA)+10}" y="${yc+4}" style="fill:var(--fg)">tip</text>`;
+  const side=(dy,ty)=>`<circle cx="${X(HC)}" cy="${yc+dy}" r="5" fill="#d8f02b" stroke="#111829" stroke-width="2"/><text x="${X(HC)}" y="${yc+ty}" text-anchor="middle" style="fill:var(--fg)">hoop side</text>`;
+  o+=side(-HB*sc,-HB*sc-12)+side(HB*sc,HB*sc+21);   // the two hoop sides: the widest points, labelled as a pair (edgeA / edgeB)
+  const dim=(a,b,yv,lab)=>`<line x1="${X(a)}" x2="${X(b)}" y1="${yv}" y2="${yv}" stroke="#98a3bc" marker-start="url(#wtDim)" marker-end="url(#wtDim)"/><text x="${(X(a)+X(b))/2}" y="${yv-5}" text-anchor="middle">${lab}</text>`;
+  o=`<defs><marker id="wtDim" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 5L10 0V10z" fill="#98a3bc"/></marker></defs>`+o+dim(0,0.686,H-10,'68.6 cm')+dim(HC-0.163,HC+0.163,yc+HB*sc+42,'string bed 32.6 × 24.6 cm, 630 cm²');
+  o+=`<text x="14" y="22" style="fill:var(--fg)">HEAD Radical MP, to scale</text><text x="14" y="38">lime dots: points checked</text><text x="14" y="52">against hand labels</text>`;
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="The racket model to scale, with its butt, bridge, tip and the two hoop sides">${o}</svg>`}
+function wtBall(init){if(!wtStroke())WT.si=serves.findIndex(s=>s.spin&&s.spin.v0);const W_=wtStroke();if(!W_)return;
+  if(init){const lab=(s,i)=>`${s.kind==='serve'?'Serve':s.kind==='forehand'?'FH':'BH'} ${i+1}`;
+    $('wtCtl').innerHTML=`<div class="row"><span>Stroke</span><div class="seg" id="wtSi">${serves.map((s,i)=>s.spin&&s.spin.v0?`<button data-v="${i}" aria-pressed="${i===WT.si}">${lab(s,i)}</button>`:'').join('')}</div></div>
+      <div class="row"><span>Topspin</span><input type="range" id="wtTop" min="-5000" max="5000" step="50" aria-label="Topspin, rpm"><output id="wtTopO"></output></div>
+      <div class="row"><span>Sidespin</span><input type="range" id="wtSide" min="-3000" max="3000" step="50" aria-label="Sidespin, rpm"><output id="wtSideO"></output></div>
+      <div class="row"><span>Speed</span><input type="range" id="wtSpd" min="-20" max="20" step="1" aria-label="Speed change, percent"><output id="wtSpdO"></output></div>
+      <div class="row"><span></span><button id="wtReset">Back to the fitted flight</button></div>`;
+    const reset=()=>{const w=wtStroke();WT.top=Math.round(w.top/50)*50;WT.side=Math.round(w.side/50)*50;WT.spd=0;$('wtTop').value=WT.top;$('wtSide').value=WT.side;$('wtSpd').value=0;WT._fit=true};
+    bindSeg('wtSi',v=>{WT.si=+v;wtBall(true)});reset();
+    $('wtTop').oninput=e=>{WT.top=+e.target.value;WT._fit=false;wtBall(false)};$('wtSide').oninput=e=>{WT.side=+e.target.value;WT._fit=false;wtBall(false)};$('wtSpd').oninput=e=>{WT.spd=+e.target.value;WT._fit=false;wtBall(false)};
+    $('wtReset').onclick=()=>{reset();wtBall(false)};
+    $('wtFig').innerHTML=`<div class="wt-plot" id="wtFly"></div><p class="wt-hint">Side view (height stretched) above, top view below. Dots: the flight the cameras track. Lime: the fitted flight, dashed where it is extrapolated. Coral: the flight with your spin and speed.</p>`}
+  const s=W_.s,A=W_.A,t0=s.spin.t0,te=s.trk_end;
+  const myW=[0,1,2].map(k=>(-A.lat[k]*WT.top+A.up[k]*WT.side)*RPM()+A.vh[k]*W_.rifle),myV=W_.v.map(q=>q*(1+WT.spd/100));
+  const fit=flyB(s.hit,W_.v,s.spin.w,t0,t0+90),mine=WT._fit?fit:flyB(s.hit,myV,myW,t0,t0+90);
+  const sg=v=>`${v>0?'+':''}${v.toLocaleString('en-US')} rpm`;$('wtTopO').textContent=sg(WT.top);$('wtSideO').textContent=sg(WT.side);$('wtSpdO').textContent=`${(Math.hypot(...myV)*FPS*3.6).toFixed(0)} km/h`;
+  const trk=[];for(let f=Math.ceil(s.contact+t0);f<=s.contact+te;f++){const b=P(ballAll,f);if(ok(b))trk.push([f-s.contact,...b])}
+  const at=(path,t)=>{const p=path.pts;for(let i=1;i<p.length;i++)if(p[i][0]>=t){const a=(t-p[i-1][0])/(p[i][0]-p[i-1][0]);return[1,2,3].map(k=>p[i-1][k]+a*(p[i][k]-p[i-1][k]))}return null};
+  const miss=trk.length?Math.sqrt(trk.reduce((q,r)=>{const m=at(mine,r[0]);return q+(m?sub3(m,r.slice(1)).reduce((u,v)=>u+v*v,0):1)},0)/trk.length):0;
+  const netAt=path=>{const p=path.pts;for(let i=1;i<p.length;i++)if((p[i][2]-NETY)*(p[i-1][2]-NETY)<=0&&p[i][2]!==p[i-1][2]){const a=(NETY-p[i-1][2])/(p[i][2]-p[i-1][2]),x=p[i-1][1]+a*(p[i][1]-p[i-1][1]),z=p[i-1][3]+a*(p[i][3]-p[i-1][3]);return z-RB_-(0.914+(1.07-0.914)*Math.min(Math.abs(x-CW/2)/(CW/2+0.914),1))}return null};
+  const L=mine.land?mine.pts[mine.pts.length-1]:null,Lf=fit.land?fit.pts[fit.pts.length-1]:null,nc=netAt(mine);
+  const call=L?bounceCall({...s,land:[L[1],L[2]],clearance:nc,land_cov:null}):null;
+  const el=$('wtFly'),W=el.clientWidth||640,H1=Math.round(Math.max(230,Math.min(340,W*0.52))),H2=Math.round(Math.max(120,Math.min(190,W*0.27))),H=H1+H2+22,l=40,r=14,t=18;
+  const ymax=Math.max(CL+1.5,L?L[2]+1:0,Lf?Lf[2]+1:0),X=y=>l+(y+1.5)/(ymax+1.5)*(W-l-r),zmax=3.4,Z=z=>t+(zmax-z)/zmax*(H1-t-22),yT=H1+12,XX=x=>yT+(x+1)/(CW+2)*(H2-6);
+  let o=`<rect x="${X(0)}" y="${Z(0)}" width="${X(CL)-X(0)}" height="3" fill="#2f5fa6"/>`;
+  for(const z of [1,2,3])o+=`<line x1="${l}" x2="${W-r}" y1="${Z(z)}" y2="${Z(z)}" stroke="var(--line)"/><text x="${l-6}" y="${Z(z)+4}" text-anchor="end">${z} m</text>`;
+  o+=`<line x1="${X(NETY)}" x2="${X(NETY)}" y1="${Z(0)}" y2="${Z(0.914)}" stroke="#86aaf7" stroke-width="3"/><text x="${X(NETY)}" y="${Z(0.914)-6}" text-anchor="middle">net</text>`;
+  const svc=s.kind==='serve'?CL-SERV:CL;o+=`<line x1="${X(svc)}" x2="${X(svc)}" y1="${Z(0)-6}" y2="${Z(0)+6}" stroke="#c9d1e4" stroke-width="2"/><text x="${X(svc)}" y="${Z(0)+18}" text-anchor="middle">${s.kind==='serve'?'service line':'baseline'}</text>`;
+  o+=`<rect x="${X(0)}" y="${XX(0)}" width="${X(CL)-X(0)}" height="${XX(CW)-XX(0)}" fill="#22305a"/>`+COURT3.map(([a,b])=>`<line x1="${X(a[1])}" y1="${XX(a[0])}" x2="${X(b[1])}" y2="${XX(b[0])}" stroke="#6d7ca3" stroke-width="1"/>`).join('')+`<line x1="${X(NETY)}" x2="${X(NETY)}" y1="${XX(-0.9)}" y2="${XX(CW+0.9)}" stroke="#a4afca" stroke-width="2"/>`;
+  const pl=(path,t1,t2,col,w,dash)=>{const p=path.pts.filter(q=>q[0]>=t1-1e-6&&q[0]<=t2+1e-6);if(p.length<2)return'';const sd=p.map((q,i)=>(i?'L':'M')+X(q[2]).toFixed(1)+' '+Z(q[3]).toFixed(1)).join(''),tp=p.map((q,i)=>(i?'L':'M')+X(q[2]).toFixed(1)+' '+XX(q[1]).toFixed(1)).join('');
+    return `<path d="${sd}${tp}" fill="none" stroke="${col}" stroke-width="${w}" ${dash?'stroke-dasharray="7 5"':''}/>`};
+  o+=pl(fit,t0,te,'#d8f02b',2.5,false)+pl(fit,te,1e9,'#d8f02b',2,true);if(!WT._fit)o+=pl(mine,t0,1e9,'#f2a07b',2.5,false);
+  o+=trk.map(q=>`<circle cx="${X(q[2])}" cy="${Z(q[3])}" r="3.6" fill="#d8f02b" stroke="#111829"/><circle cx="${X(q[2])}" cy="${XX(q[1])}" r="3" fill="#d8f02b" stroke="#111829"/>`).join('');
+  o+=`<circle cx="${X(s.hit[1])}" cy="${Z(s.hit[2])}" r="6" fill="none" stroke="#f1f4f9" stroke-width="2"/><text x="${X(s.hit[1])+10}" y="${Z(s.hit[2])+16}" style="fill:var(--fg)">hit</text>`;
+  for(const[q,c]of [[Lf,'#d8f02b'],[WT._fit?null:L,'#f2a07b']])if(q)o+=`<circle cx="${X(q[2])}" cy="${Z(0)}" r="6" fill="${c}"/><circle cx="${X(q[2])}" cy="${XX(q[1])}" r="5" fill="${c}"/>`;
+  el.innerHTML=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Side and top views of the ball flight">${o}</svg>`;
+  nums([[call?call.t:'no bounce','first bounce'+(L?`, ${L[2].toFixed(1)} m down the court`:'')],[`${(miss*100).toFixed(0)} cm`,'off the tracked flight, RMS'],[nc!=null?`${(nc*100).toFixed(0)} cm`:'—','net clearance'],['1.15 m','tested bounce error along the flight']])}
+
+function wtChecks(){const px=id=>{const pl=WD.moments[2].cams['91'].body[11],d=Math.hypot(...sub3(pl,CAMP[id].C));return(d/CAMP[id].f*100).toFixed(1)};
+  $('wtPx').textContent=px('91');$('wtPx2').textContent=px('93');$('wtCtl').remove();
+  const bar=(n,v,mx,o2,lab)=>`<div class="br"><span>${n}</span><span><i class="${o2?'o':''}" style="width:${Math.min(100,v/mx*100).toFixed(1)}%"></i></span><em>${lab}</em></div>`;
+  const A_=(CHK&&CHK.all)||{ball:[0.9],bridge:[1.2],tip:[1.4],butt:[1.8],edge:[1.9]},H_=(CHK&&CHK.held)||{tip:[3.7],bridge:[2.8],butt:[3.7],edge:[4.7]},G_=CHK&&CHK.held_gap?CHK.held_gap[0]:6.8;
+  const AG=CHK&&CHK.agree,pc=v=>`${(+v).toFixed(1)} px`;
+  $('wtFig').innerHTML=`<div class="wt-plot wt-bars"><h4>Fit against hand-labelled frames, median error</h4>${[['Ball centre','ball'],['Racket bridge','bridge'],['Racket tip','tip'],['Racket butt','butt'],['Head edge','edge']].filter(([n,k])=>A_[k]).map(([n,k])=>bar(n,A_[k][0],6,false,pc(A_[k][0]))).join('')}
+    <h4>Racket at labels the fit never saw, median</h4>${[['Tip','tip'],['Throat','bridge'],['Butt','butt'],['Hoop side','edge']].filter(([n,k])=>H_[k]).map(([n,k])=>bar(n,H_[k][0],8,false,pc(H_[k][0]))).join('')}${bar('Tip, between strokes, no racket labels at all',G_,8,false,pc(G_))}
+    ${AG?`<h4>Racket against the racket masks, every frame (${AG.n.toLocaleString('en')}), median</h4>${bar('Camera 1',AG.cam['91'][0],6,false,pc(AG.cam['91'][0]))}${bar('Camera 2',AG.cam['93'][0],6,false,pc(AG.cam['93'][0]))}`:''}
+    <h4>Bounce predicted from half of each flight, RMS miss</h4>${bar('Along the flight',1.15,3,false,'1.15 m')}${bar('Across it',0.28,3,false,'0.28 m')}</div>
+    <p class="wt-hint">Labelled frames: ${A_.tip&&A_.tip[1]?`${A_.tip[1]} for the tip`:'about 200 per racket point'}, spread over the 13 strokes. Held out: the racket refitted with every other labelled frame left out (between strokes, with all their labels left out), then scored at those frames.${AG?` Masks: distance from the fitted head's centre to the nearest confident outline's centre, which also counts any frame where the fit and the mask disagree, labelled or not; ${AG.over20}% of frames are more than 20 px apart, and each rebuild queues the worst of them for labelling.`:''}</p>`;
+  nums([['≈1 px','calibration'],['9.81 m/s²','gravity sets the clock'],['<1 cm','bone-length jitter']])}
+
+let wtRO=null;
+function initWT(){camSetup();bindZoom($('wt'));fetch("checks.json?v="+SPRV).then(r=>r.ok?r.json():null).catch(()=>null).then(c=>{fillChk(c);return fetch("wt/wt.json?v="+SPRV)}).then(r=>r.json()).then(d=>{WD=d;wtShow();
+  let lastW=0;wtRO=new ResizeObserver(()=>{const w=$('wtFig').clientWidth;if(Math.abs(w-lastW)<4)return;lastW=w;[wtCal,wtClock,wtBody,null,wtBall,null][WT.step]?.(false)});wtRO.observe($('wtFig'));
+  $('wt').addEventListener('keydown',e=>{if(e.target.matches('input,select,textarea'))return;if(e.key==='ArrowRight'||e.key==='ArrowLeft'){WT.step=(WT.step+(e.key==='ArrowRight'?1:5))%6;wtShow();$('wtNav').querySelector('[aria-pressed=true]').focus();e.preventDefault()}})})
+  .catch(()=>{$('wtFig').innerHTML='<p class="small">The walkthrough data could not be loaded.</p>'})}
+
+/* ---------- coach's first screen: one serve, the real video beside the 3D, its phases and numbers ---------- */
+let CO=null;
+const CO_NUM=[['speed','Ball speed','km/h',1,0],['head','Racket head speed','km/h',1,0],['height','Contact height','m',1,2],['toss','Toss peak above contact','cm',100,0],['knee','Deepest knee bend','°',1,0],['inside','Contact inside the baseline','cm',100,0]];
+const CO_VIEWS=[['q','¾ behind',[3.3,-3.9,2.0],[0,0.3,1.45],'¾'],['side','Side-on',[5.4,0.5,1.5],[0,0.4,1.45],'Side'],['behind','Behind',[0.4,-5.4,1.9],[0,0.4,1.45],'Back'],['front','From the net',[-0.5,5.6,1.9],[0,0,1.45],'Net']];
+const coS=kk=>Math.abs(kk)<0.3?'contact':`${kk<0?'−':'+'}${Math.abs(kk/FPS).toFixed(2)} s`;
+function initCoach(){
+  fetch('coach/meta.json?v='+SPRV).then(r=>r.ok?r.json():Promise.reject(new Error('no coach data'))).then(M=>{
+    const el=$('coStage'),r=makeRenderer(el),sc=new THREE.Scene();sc.background=new THREE.Color(0x131a2e);lights(sc);court(sc,true);
+    const cam=new THREE.PerspectiveCamera(38,1,0.05,200);cam.up.set(0,0,1);
+    const ctl=new THREE.OrbitControls(cam,r.domElement);ctl.enableDamping=true;ctl.enablePan=false;ctl.enableZoom=false;   // the wheel scrolls the page here; drag turns the view
+    const sg=new THREE.BufferGeometry(),scol=[];sg.setAttribute('position',new THREE.BufferAttribute(new Float32Array(EDGES.length*6),3));
+    EDGES.forEach(([a,b])=>{const c=HIT.has(a)&&HIT.has(b)?[0.53,0.67,0.97]:[0.91,0.93,0.96];scol.push(...c,...c)});sg.setAttribute('color',new THREE.Float32BufferAttribute(scol,3));
+    const skel=new THREE.LineSegments(sg,new THREE.LineBasicMaterial({vertexColors:true}));skel.frustumCulled=false;sc.add(skel);
+    const racket=racketObj(RACKC);sc.add(racket);
+    const ballM=new THREE.Mesh(new THREE.SphereGeometry(.045,16,12),new THREE.MeshBasicMaterial({color:BALLC}));sc.add(ballM);
+    CO={M,r,sc,cam,ctl,el,skel,racket,ballM,paths:[],si:0,camId:'91',rate:.25,playing:true,vis:false,drag:false,tw:null,view:'q',anchor:[0,0,0],v:$('coV'),lastPh:-1};
+    new ResizeObserver(()=>size(r,cam,el)).observe(el);size(r,cam,el);
+    $('coPick').innerHTML=M.serves.map((x,q)=>`<button data-v="${q}" aria-pressed="${q===0}" title="Serve ${x.n}, ${esc(x.nums.side)} court, ${Math.round(x.nums.speed)} km/h">${x.n}<small>${Math.round(x.nums.speed)}</small></button>`).join('');
+    $('coPick').querySelectorAll('button').forEach(b=>b.onclick=()=>coPick(+b.dataset.v));
+    $('coViews').innerHTML=CO_VIEWS.map(([key,lab,,,sh])=>`<button data-v="${key}" aria-pressed="${key===CO.view}" title="${lab}"><span class="lg">${lab}</span><span class="sm">${sh}</span></button>`).join('');
+    $('coViews').querySelectorAll('button').forEach(b=>b.onclick=()=>coView(b.dataset.v,true));
+    const segs=(id,fn)=>$(id).querySelectorAll('button').forEach(b=>b.onclick=()=>{$(id).querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));fn(b.dataset.v)});
+    segs('coRate',v=>{CO.rate=+v;CO.v.playbackRate=CO.rate*FPS/30});
+    segs('coCam',v=>{CO.camId=v;coSrc(true)});
+    $('coPlay').onclick=()=>coPlay(!CO.playing);
+    const kIn=$('coK');kIn.min=M.k0;kIn.max=M.k1;
+    kIn.oninput=()=>{coPlay(false);coSeek(+kIn.value)};
+    $('coPh').onclick=e=>{const b=e.target.closest('.co-ph');if(!b)return;coPlay(false);coSeek(+b.dataset.k)};
+    CO.v.addEventListener('loadedmetadata',()=>{CO.v.playbackRate=CO.rate*FPS/30;if(CO.pendT!=null){try{CO.v.currentTime=CO.pendT}catch(e){}CO.pendT=null}if(CO.playing&&CO.vis)CO.v.play().catch(()=>{})});
+    new IntersectionObserver(es=>{CO.vis=es[0].isIntersecting;if(!CO.vis)CO.v.pause();else if(CO.playing)CO.v.play().catch(()=>{})}).observe($('coach'));
+    coPick(0)}).catch(e=>{console.warn(e);$('coach').hidden=true})}
+function coSrc(keep){const x=CO.M.serves[CO.si],t=CO.v.currentTime||0;CO.pendT=keep?t:null;
+  CO.v.src=`coach/c${x.i+1}_${CO.camId}.mp4?v=${SPRV}`;$('coTag').textContent=CO.camId==='91'?'Camera 1':'Camera 2';$('coTag').title=CO.camId==='91'?'Right net post':'Left net post';coPhases()}
+function coPlay(p){CO.playing=p;$('coPlay').textContent=p?'Pause':'Play';if(p&&CO.vis)CO.v.play().catch(()=>{});else CO.v.pause()}
+function coSeek(kk){kk=Math.max(CO.M.k0,Math.min(CO.M.k1,kk));CO.k=kk;try{CO.v.currentTime=(kk-CO.M.k0+0.5)/30}catch(e){};$('coK').value=kk;coDraw(kk)}
+function coPick(q){CO.si=q;$('coPick').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===q));
+  const x=CO.M.serves[q],L=layers.find(l=>l.i===x.i);CO.L=L;
+  CO.paths.forEach(p=>{CO.sc.remove(p);p.geometry.dispose()});
+  const hc=j=>{const b=P(L.rack,j,6,0),t=P(L.rack,j,6,3);if(!ok(b)||!ok(t))return NAN3;const d=Math.hypot(t[0]-b[0],t[1]-b[1],t[2]-b[2]);return b.map((v,i)=>v+(t[i]-v)*HC/d)};
+  const hp=pathLine(hc),bp=pathLine(j=>isExtK(serves[x.i],AK0+j*AST)?NAN3:P(L.ball,j));
+  hp.material.uniforms.col.value.set(RACKC);bp.material.uniforms.col.value.set(BALLC);
+  [hp,bp].forEach(p=>{const u=p.material.uniforms;u.tau.value=9;u.past.value=1;CO.sc.add(p)});CO.paths=[hp,bp];
+  const pa=at(L.body,51,33,-40),pb=at(L.body,51,36,-40),pc=at(L.body,51,33,0),pd=at(L.body,51,36,0);
+  CO.anchor=[(pa[0]+pb[0]+pc[0]+pd[0])/4,(pa[1]+pb[1]+pc[1]+pd[1])/4,0];
+  coView(CO.view,false);coSrc(false);coNums();coSay();
+  $('coTicks').innerHTML=x.phases.map(([nm,kk])=>`<span class="${Math.abs(kk)<.3?'c':''}" title="${esc(nm)}" style="left:${((kk-CO.M.k0)/(CO.M.k1-CO.M.k0)*100).toFixed(2)}%">${Math.abs(kk)<.3?'contact':''}</span>`).join('');
+  if(!CO.playing)coSeek(CO.k??0)}
+function coView(key,anim){CO.view=key;$('coViews').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===key));
+  const v=CO_VIEWS.find(w=>w[0]===key),A=CO.anchor,p1=V(v[2]).add(V(A)),t1=V(v[3]).add(V(A));
+  if(!anim){CO.cam.position.copy(p1);CO.ctl.target.copy(t1);CO.tw=null;return}
+  CO.tw={p0:CO.cam.position.clone(),t0:CO.ctl.target.clone(),p1,t1,s:performance.now()}}
+function coNums(){const S=CO.M.serves,x=S[CO.si],A=CO.M.avg;
+  $('coNums').innerHTML=CO_NUM.map(([key,lab,u,mul,d])=>{const v=x.nums[key]*mul,a=A[key]*mul,all=S.map(q=>q.nums[key]*mul),lo=Math.min(...all),hi=Math.max(...all),pos=q=>(hi>lo?(q-lo)/(hi-lo)*100:50).toFixed(1),df=+(v-a).toFixed(d);
+    return `<div class="co-n"><span class="l">${lab}</span><b>${v.toFixed(d)}<small>${u}</small></b><span class="d">${df>0?'+':df<0?'−':'±'}${Math.abs(df).toFixed(d)} vs avg</span><div class="trk" title="All ${S.length} serves; lime: this one">${all.map(q=>`<i style="left:${pos(q)}%"></i>`).join('')}<em style="left:${pos(v)}%"></em></div></div>`}).join('')+`<p class="co-foot">Ticks: all ${S.length} serves, low to high. Lime: this serve.</p>`}
+function coSay(){const x=CO.M.serves[CO.si];$('coSay').textContent=`Serve ${x.n}, ${x.nums.side} court`}
+function coPhases(){const x=CO.M.serves[CO.si],N=x.nums;
+  const fact={Toss:'ball leaves the hand',Trophy:`knees bent ${Math.round(N.knee)}°`,'Racket drop':`head ${Math.round(N.drop*100)} cm below the shoulder`,Contact:`${N.height.toFixed(2)} m up, ${Math.round(N.inside*100)} cm in`,Landing:`${N.land_foot==='R'?'right':'left'} foot down`};
+  $('coPh').innerHTML=x.phases.map(([nm,kk],q)=>`<button class="co-ph" data-k="${kk}" aria-current="false"><span class="im" style="background-image:url('coach/p${x.i+1}_${CO.camId}.jpg?v=${SPRV}');background-position:${q*25}% 0"></span><b>${esc(nm)}</b><span class="t">${coS(kk)}</span><em>${esc(fact[nm]||'')}</em></button>`).join('');CO.lastPh=-1}
+function coDraw(kk){const L=CO.L;if(!L)return;
+  const J=j=>j<17?at(L.body,51,j*3,kk):(L.feet?at(L.feet,18,(j-17)*3,kk):null);
+  const sa=CO.skel.geometry.attributes.position.array;EDGES.forEach(([a,b],e)=>{const p=J(a),q=J(b);if(p&&q&&ok(p)&&ok(q)){sa.set(p,e*6);sa.set(q,e*6+3)}else sa.fill(0,e*6,e*6+6)});CO.skel.geometry.attributes.position.needsUpdate=true;
+  const bu=at(L.rack,6,0,kk),tp=at(L.rack,6,3,kk),ex=at(L.ex,3,0,kk),pv=at(L.rack,6,3,kk-1),nv=at(L.rack,6,3,kk+1);
+  placeRacket(CO.racket,bu,tp,ex,ok(pv)&&ok(nv)?nv.map((v,i)=>v-pv[i]):null);
+  const b=isExtK(serves[L.i],kk)?null:at(L.ball,3,0,kk);CO.ballM.visible=!!b&&ok(b);if(CO.ballM.visible)CO.ballM.position.set(...b);
+  CO.paths.forEach(p=>p.material.uniforms.uk.value=kk);
+  $('coT').textContent=coS(kk);
+  const ph=CO.M.serves[CO.si].phases;let q=-1;ph.forEach(([,pk],i)=>{if(kk>=pk-0.5)q=i});
+  if(q!==CO.lastPh){CO.lastPh=q;$('coPh').querySelectorAll('.co-ph').forEach((b,i)=>b.setAttribute('aria-current',i===q))}}
+function coTick(now){if(!CO||!CO.vis)return;const v=CO.v;
+  if(v.readyState>=1&&!v.seeking&&(CO.playing||CO.k==null)){const kk=Math.max(CO.M.k0,Math.min(CO.M.k1,CO.M.k0+v.currentTime*30-0.5));CO.k=kk;$('coK').value=kk;coDraw(kk)}
+  if(CO.tw){const u=Math.min(1,(now-CO.tw.s)/650),e=u<.5?2*u*u:1-(-2*u+2)**2/2;CO.cam.position.lerpVectors(CO.tw.p0,CO.tw.p1,e);CO.ctl.target.lerpVectors(CO.tw.t0,CO.tw.t1,e);if(u>=1)CO.tw=null}
+  CO.ctl.update();CO.r.render(CO.sc,CO.cam)}
+
+/* ---------- the hall: a rough 3D sketch of the court, the roof beams, today's two cameras and the planned eight ---------- */
+const HALL={run:6.0,endH:4.6,midH:10,half:17};   // run-off beyond each baseline and beam heights from the hall sketch; half-width of the drawn hall (open sides, as in the planning tool)
+// the planned eight (Court Vision planning tool, "Pooled search · 8 cameras"): mount and aim in court-centred metres (x across, y along the court, z up), lens focal length (mm), focus distance (m), end-wall mount
+const PLAN8=[[[-14.126,-17.304,4.775],[0.469,8.872,0.796],6.0,28.9,0],[[14.126,17.304,4.775],[-0.469,-8.872,0.796],6.0,28.9,0],
+  [[-8.735,-17.535,4.6],[-0.844,-2.750,0.7],4.1,24.0,1],[[8.735,17.535,4.6],[0.844,2.750,0.7],4.1,24.0,1],
+  [[12.968,-15.621,5.284],[0.618,7.914,1.354],6.0,27.7,0],[[-12.968,15.621,5.284],[-0.618,-7.914,1.354],6.0,27.7,0],
+  [[11.426,-14.734,5.552],[2.605,-13.284,0.716],4.1,14.4,0],[[-11.426,14.734,5.552],[-2.605,13.284,0.716],4.1,14.4,0]];
+const HCAMC=0xffc94a;   // cameras are what this card is about: warm yellow (the ball is lime)
+const HCOV_OP=[.07,.14,.22];   // coverage shading for 1, 2, 3+ cameras
+const PLAN_SIM={joints:99.6,cm:1.7};   // the planning tool's held-out simulation of two-player rallies (31 frames, both players)
+let HV=null;
+const HV_VIEWS=[['orbit','Overview'],['side','Side profile'],['top','Top'],['cam','From the camera']];
+function hallText(lab,col){const w=lab.length>3?320:150,cv=document.createElement('canvas');cv.width=w;cv.height=96;const c=cv.getContext('2d');c.fillStyle='rgba(13,19,34,.9)';
+  c.beginPath();if(c.roundRect)c.roundRect(4,8,w-8,80,40);else c.rect(4,8,w-8,80);c.fill();c.strokeStyle=col;c.lineWidth=5;c.stroke();c.fillStyle='#f1f4f9';c.font='600 44px Inter,system-ui,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(lab,w/2,50);
+  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(cv),depthTest:false,transparent:true}));sp.scale.set(3.2*w/320,0.96,1);sp.renderOrder=5;return sp}
+function frRays(d,hf,vf){const D_=V(d).normalize(),r=D_.clone().cross(new THREE.Vector3(0,0,1)).normalize(),u=r.clone().cross(D_),tx=Math.tan(hf*Math.PI/360),ty=Math.tan(vf*Math.PI/360);
+  return [[-1,1],[1,1],[1,-1],[-1,-1]].map(([a,b])=>D_.clone().addScaledVector(r,a*tx).addScaledVector(u,b*ty).normalize().toArray())}
+function camSees(c,p){const v=[p[0]-c.c[0],p[1]-c.c[1],p[2]-c.c[2]];if(v[0]*c.d[0]+v[1]*c.d[1]+v[2]*c.d[2]<=0)return false;let s0=0;
+  for(let k=0;k<4;k++){const a=c.fr[k],b=c.fr[(k+1)%4],s=(a[1]*b[2]-a[2]*b[1])*v[0]+(a[2]*b[0]-a[0]*b[2])*v[1]+(a[0]*b[1]-a[1]*b[0])*v[2];if(!k)s0=Math.sign(s);else if(Math.sign(s)!==s0)return false}return s0!==0}
+function hallSetups(){
+  const now=CAMS.map((c,i)=>{const cp=D.meta.camp[['91','93'][i]];return {c:c.c,d:V(c.d).normalize().toArray(),fr:c.fr,hf:2*Math.atan(720/cp.f)*180/Math.PI,vf:2*Math.atan(540/cp.f)*180/Math.PI,col:HCAMC,lab:`Camera ${i+1}`,id:['91','93'][i]}});
+  const plan=PLAN8.map(([p,t,f,focus,end],i)=>{const c=[p[0]+CW/2,p[1]+CL/2,p[2]],tt=[t[0]+CW/2,t[1]+CL/2,t[2]],d=V(tt).sub(V(c)).normalize().toArray(),fx=f/4.416*1280,
+    hf=2*Math.atan(640/fx)*180/Math.PI,vf=2*Math.atan(480/fx)*180/Math.PI;return {c,d,t:tt,fr:frRays(d,hf,vf),hf,vf,f,focus,end,col:HCAMC,lab:String(i+1),n:i+1}});
+  return {now,plan}}
+function hallFootprint(c,x0,x1,y0,y1){   // the floor area a camera sees: the hall floor clipped by the four sides of its view and the plane through the lens
+  let P=[[x0,y0],[x1,y0],[x1,y1],[x0,y1]];const hs=[];
+  for(let k=0;k<4;k++){const a=c.fr[k],b=c.fr[(k+1)%4],n=[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],sg=Math.sign(n[0]*c.d[0]+n[1]*c.d[1]+n[2]*c.d[2]);hs.push(n.map(v=>v*sg))}
+  hs.push(c.d);
+  for(const n of hs){const f=q=>n[0]*(q[0]-c.c[0])+n[1]*(q[1]-c.c[1])-n[2]*c.c[2],Q=[];
+    P.forEach((q,i)=>{const r=P[(i+1)%P.length],fq=f(q),fr=f(r);if(fq>=0)Q.push(q);if((fq>=0)!==(fr>=0)){const u=fq/(fq-fr);Q.push([q[0]+u*(r[0]-q[0]),q[1]+u*(r[1]-q[1])])}});P=Q;if(!P.length)break}
+  return P}
+function hallCoverage(cams){   // count the cameras that see each 0.5 m cell, 1 m above the floor, over the court and its run-off
+  const st=0.5,xs=-4,xe=CW+4,ys=-HALL.run,ye=CL+HALL.run,pos=[[],[],[]];let n2=[0,0],n3=0,nn=[0,0];
+  for(let x=xs;x<xe-1e-6;x+=st)for(let y=ys;y<ye-1e-6;y+=st){const p=[x+st/2,y+st/2,1.0],n=cams.reduce((a,c)=>a+camSees(c,p),0);
+    if(p[0]>0&&p[0]<CW&&p[1]>0&&p[1]<CL){const h=p[1]<NETY?0:1;nn[h]++;if(n>=2)n2[h]++;if(n>=3)n3++}
+    if(!n)continue;const q=[[x,y],[x+st,y],[x+st,y+st],[x,y],[x+st,y+st],[x,y+st]];q.forEach(([a,b])=>pos[Math.min(n,3)-1].push(a,b,0.0003))}
+  // ball yellow, more opaque the more cameras see the spot (kept faint so the court stays readable)
+  const m=new THREE.Group();pos.forEach((pp,i)=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pp,3));
+    const me=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:BALLC,transparent:true,opacity:HCOV_OP[i],depthWrite:false,side:THREE.DoubleSide}));me.renderOrder=1;m.add(me)});
+  return {mesh:m,near:100*n2[0]/nn[0],far:100*n2[1]/nn[1],three:100*n3/(nn[0]+nn[1])}}
+function initHall(){
+  const el=$('hallStage'),r=makeRenderer(el),sc=new THREE.Scene();sc.background=new THREE.Color(0x131a2e);lights(sc);
+  const y0=-HALL.run,y1=CL+HALL.run,x0=CW/2-HALL.half,x1=CW/2+HALL.half,flat=(w,h,col,op=1)=>new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color:col,transparent:op<1,opacity:op,side:THREE.DoubleSide,depthWrite:op===1}));
+  const floor=flat(x1-x0,y1-y0,0x182139);floor.position.set((x0+x1)/2,(y0+y1)/2,-0.012);sc.add(floor);court(sc,true);   // the court as in the session replay
+  // end walls up to the beams' ends (see-through); the sides are open
+  const wm=new THREE.MeshBasicMaterial({color:0x9fb3d9,transparent:true,opacity:.07,side:THREE.DoubleSide,depthWrite:false}),edge=new THREE.LineBasicMaterial({color:0x6d7ca3,transparent:true,opacity:.7});
+  const walls=new THREE.Group();
+  for(const y of [y0,y1]){const w=new THREE.Mesh(new THREE.PlaneGeometry(x1-x0,HALL.endH),wm);w.rotation.x=Math.PI/2;w.position.set((x0+x1)/2,y,HALL.endH/2);walls.add(w);
+    walls.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([V([x0,y,0]),V([x0,y,HALL.endH]),V([x1,y,HALL.endH]),V([x1,y,0])]),edge))}
+  sc.add(walls);
+  // roof beams along the court's length, rising from the end walls to their peak over the net: over the centre line, both sidelines and one court width further out
+  const beams=new THREE.Group(),bm=new THREE.MeshLambertMaterial({color:0x7d8394});
+  for(const q of [-3,-1,0,1,3]){const x=CW/2+q*CW/2;for(const [ya,yb] of [[y0,NETY],[y1,NETY]]){const a=V([x,ya,HALL.endH]),b=V([x,yb,HALL.midH]),d=b.clone().sub(a),len=d.length();
+    const m=new THREE.Mesh(new THREE.BoxGeometry(0.2,len,0.36),bm);m.position.copy(a).addScaledVector(d,.5);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());beams.add(m)}}
+  sc.add(beams);
+  // both camera setups: body, stand or mount, view cone, label; and the floor shaded by how many cameras see it
+  const SU=hallSetups(),sets={};
+  for(const [key,list] of Object.entries(SU)){const grp=new THREE.Group(),cones=new THREE.Group(),cams=[];
+    list.forEach((c,i)=>{const g=new THREE.Group(),o=V(c.c),dv=V(c.d);
+      const body=new THREE.Mesh(new THREE.BoxGeometry(.16,.16,.26),new THREE.MeshLambertMaterial({color:0xe9edf6}));body.position.copy(o);body.lookAt(o.clone().add(dv));g.add(body);
+      const lens=new THREE.Mesh(new THREE.CylinderGeometry(.05,.06,.12,14),new THREE.MeshLambertMaterial({color:c.col}));lens.position.copy(o).addScaledVector(dv,.18);lens.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),dv);g.add(lens);
+      if(key==='now')g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([V([c.c[0],c.c[1],0]),V([c.c[0],c.c[1],c.c[2]-.08])]),new THREE.LineBasicMaterial({color:0xa4afca})));
+      const lab=hallText(c.lab,'#'+c.col.toString(16).padStart(6,'0'));lab.position.set(c.c[0],c.c[1],c.c[2]+(key==='now'?0.9:0.8));g.add(lab);
+      const q=c.fr.map(d=>{const v=V(d),ts=[60];if(v.z<0)ts.push(c.c[2]/-v.z);if(v.y)ts.push(((v.y>0?y1:y0)-c.c[1])/v.y);if(v.x)ts.push(((v.x>0?x1:x0)-c.c[0])/v.x);for(const sg of [1,-1]){const kq=sg*(HALL.midH-HALL.endH)/(NETY-y0),z0=HALL.endH-kq*(sg>0?y0:y1),den=v.z-kq*v.y;if(Math.abs(den)>1e-9){const t=(z0+kq*c.c[1]-c.c[2])/den,yh=c.c[1]+t*v.y;if(sg>0?yh<=NETY:yh>=NETY)ts.push(t)}}return v.multiplyScalar(Math.min(...ts.filter(t=>t>0))).add(o)}),pos=[];   // rays stop at the floor, the end walls or the hall's sides
+      for(let k=0;k<4;k++)pos.push(...o.toArray(),...q[k].toArray(),...q[(k+1)%4].toArray());
+      const fg=new THREE.BufferGeometry();fg.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+      const face=new THREE.Mesh(fg,new THREE.MeshBasicMaterial({color:c.col,transparent:true,opacity:.07,side:THREE.DoubleSide,depthWrite:false}));
+      const lp=[];for(let k=0;k<4;k++)lp.push(o,q[k],q[k],q[(k+1)%4]);const ln=new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(lp),new THREE.LineBasicMaterial({color:c.col,transparent:true,opacity:.55}));
+      const fp=hallFootprint(c,x0,x1,y0,y1),fl=new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(fp.map(([a,b])=>V([a,b,0.004]))),new THREE.LineBasicMaterial({color:c.col,transparent:true,opacity:.6}));fl.renderOrder=3;
+      const cg=new THREE.Group();cg.add(face,ln,fl);cones.add(cg);grp.add(g);cams.push({...c,g,body,lens,cone:cg})});
+    const cov=hallCoverage(list);grp.add(cones,cov.mesh);sc.add(grp);sets[key]={grp,cones,cams,cov}}
+  // where the serves were hit: the ball at contact, a drop line to the floor, and one serve's body for scale
+  const hits=new THREE.Group(),hm=new THREE.MeshBasicMaterial({color:BALLC}),dl=[];
+  layers.forEach(Lr=>{const b=at(Lr.ball,3,0,0);if(!b||!ok(b))return;const m=new THREE.Mesh(new THREE.SphereGeometry(.07,12,10),hm);m.position.set(...b);hits.add(m);dl.push(V(b),V([b[0],b[1],0]))});
+  hits.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(dl),new THREE.LineBasicMaterial({color:BALLC,transparent:true,opacity:.35})));
+  {const Lr=layers[0],pts=[];EDGES.forEach(([a,b])=>{const J=j=>j<17?at(Lr.body,51,j*3,0):(Lr.feet?at(Lr.feet,18,(j-17)*3,0):null),p=J(a),q=J(b);if(p&&q&&ok(p)&&ok(q))pts.push(V(p),V(q))});
+   hits.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:0xe9edf6})));
+   const bu=at(Lr.rack,6,0,0),tp=at(Lr.rack,6,3,0),rq=racketObj(RACKC);placeRacket(rq,bu,tp,at(Lr.ex,3,0,0),null);hits.add(rq)}
+  sc.add(hits);
+  const cam=new THREE.PerspectiveCamera(40,1,0.05,300);cam.up.set(0,0,1);
+  const ctl=new THREE.OrbitControls(cam,r.domElement);ctl.enableDamping=true;ctl.enableZoom=false;   // the wheel scrolls the page; the − and + buttons zoom
+  const S9=layers.filter(Lr=>serves[Lr.i].kind==='serve').map(Lr=>at(Lr.ball,3,0,0)).filter(b=>b&&ok(b));
+  HV={r,sc,cam,ctl,el,sets,set:'now',beams,walls,hits,S9,sel:0,view:'orbit',tw:null,vis:false};
+  new ResizeObserver(()=>size(r,cam,el)).observe(el);size(r,cam,el);
+  const nar=matchMedia('(max-width:600px)').matches,SH={side:'Side',cam:'Camera'};$('hallViews').innerHTML=HV_VIEWS.map(([k,l0])=>{const l=nar&&SH[k]||l0;return `<button data-v="${k}" aria-pressed="${k==='orbit'}">${l}</button>`}).join('')+'<button data-z="0.8" aria-label="Zoom in">+</button><button data-z="1.25" aria-label="Zoom out">−</button>';
+  $('hallViews').querySelectorAll('button').forEach(b=>b.onclick=()=>b.dataset.z?hallZoom(+b.dataset.z):hallView(b.dataset.v,true));
+  $('hallSet').querySelectorAll('button').forEach(b=>b.onclick=()=>hallSet(b.dataset.s));
+  $('hBeams').onchange=e=>{HV.beams.visible=e.target.checked};$('hHits').onchange=e=>{HV.hits.visible=e.target.checked};
+  $('hCones').onchange=hallVis;$('hCov').onchange=hallVis;
+  // click a camera in the view to pick it
+  const rc=new THREE.Raycaster(),mv=new THREE.Vector2();let down=null;
+  r.domElement.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY]});
+  r.domElement.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>4)return;const b=r.domElement.getBoundingClientRect();mv.set((e.clientX-b.left)/b.width*2-1,-(e.clientY-b.top)/b.height*2+1);rc.setFromCamera(mv,cam);
+    const cams=HV.sets[HV.set].cams,hit=rc.intersectObjects(cams.flatMap(c=>c.g.children),false)[0];if(hit){const i=cams.findIndex(c=>c.g.children.includes(hit.object));if(i>=0)hallSel(i)}});
+  hallSet('now');hallView('orbit',false)}
+function hallVis(){for(const [k,s] of Object.entries(HV.sets)){s.grp.visible=k===HV.set;s.cones.visible=$('hCones').checked&&HV.view!=='cam';s.cov.mesh.visible=$('hCov').checked}
+  $('hallKey').style.visibility=$('hCov').checked?'visible':'hidden'}
+function hallSet(key){HV.set=key;$('hallSet').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===key));
+  const S=HV.sets[key],cv=S.cov,pc=v=>`${Math.round(v)}%`;
+  $('hallCam').className='seg'+(key==='now'?' two':'');
+  $('hallCam').innerHTML=S.cams.map((c,i)=>`<button data-v="${i}" aria-pressed="${!i}">${key==='now'?c.lab:'Cam '+c.lab}</button>`).join('');
+  $('hallCam').querySelectorAll('button').forEach(b=>b.onclick=()=>hallSel(+b.dataset.v));
+  const lh=S.cams.map(c=>c.c[2]);
+  $('hallSay').textContent=key==='now'
+    ?`Two cameras on low tripods beside the net posts, lenses ${Math.min(...lh).toFixed(1)}–${Math.max(...lh).toFixed(1)} m up, both aimed back at the near baseline.`
+    :`Eight cameras at roof height in four mirrored pairs: four with 6 mm lenses look down the length of the court, four with 4.1 mm wide lenses cover the baselines and corners. In the planning tool's simulated two-player rallies, ${PLAN_SIM.joints}% of body joints were reconstructed, ${PLAN_SIM.cm} cm from the truth on average.`;
+  $('hallCov').innerHTML=[[pc(cv.near),'near half seen by 2+ cameras'],[pc(cv.far),'far half seen by 2+'],[pc(cv.three),'court seen by 3+']].map(([a,b])=>`<div><b>${a}</b><span>${b}</span></div>`).join('');
+  hallVis();hallSel(0)}
+function hallSel(i){HV.sel=i;const S=HV.sets[HV.set],c=S.cams[i];$('hallCam').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===i));
+  const many=S.cams.length>2;S.cams.forEach((q,k)=>{q.cone.children[0].material.opacity=k===i?.11:(many?.02:.04);q.cone.children[1].material.opacity=k===i?.8:(many?.14:.3);q.cone.children[2].material.opacity=k===i?.95:(many?.3:.45)});
+  const dist=HV.S9.reduce((a,b)=>a+Math.hypot(b[0]-c.c[0],b[1]-c.c[1],b[2]-c.c[2]),0)/HV.S9.length,fv=`${c.hf.toFixed(0)}° × ${c.vf.toFixed(0)}°`;
+  let rows;
+  if(HV.set==='now'){const outS=i===0?c.c[0]-CW:-c.c[0];
+    $('hallPic').src=`wt/m2_c${c.id}.jpg?v=${SPRV}`;$('hallPic').alt=`Camera ${i+1}'s picture of the court`;$('hallPicCap').textContent=`Camera ${i+1}'s real picture, this session.`;
+    rows=[['Stands at',`${i===0?'right':'left'} net post, ${outS.toFixed(1)} m outside the sideline`],['Lens height',`${c.c[2].toFixed(2)} m`],['Field of view',fv],['To the serve contact',`≈ ${dist.toFixed(1)} m`],['Picture',`1440 × 1080, ${FPS.toFixed(1)} fps`]]}
+  else{const x=c.c[0],y=c.c[1],side=x<0?`${(-x).toFixed(1)} m outside the left sideline`:x>CW?`${(x-CW).toFixed(1)} m outside the right sideline`:'over the court',
+      end=y<0?`${(-y).toFixed(1)} m behind the near baseline`:y>CL?`${(y-CL).toFixed(1)} m behind the far baseline`:`${Math.abs(y-NETY).toFixed(1)} m from the net`,
+      aim=c.t[1]<NETY?(c.t[1]<SERV?'near baseline area':'near service boxes'):(c.t[1]>CL-SERV?'far baseline area':'far service boxes');
+    $('hallPic').src=`plan/v${c.n}.jpg?v=${SPRV}`;$('hallPic').alt=`Planned camera ${c.n}'s simulated picture`;$('hallPicCap').textContent='Simulated picture from the planning tool (its test scene, not this session).';
+    rows=[['Mount',c.end?'end wall, under the beams':'at roof-beam height'],['Position',`${side}, ${end}`],['Lens height',`${c.c[2].toFixed(2)} m`],['Lens',`Commonlands ${c.f>5?'CIL530':'CIL570'}, ${c.f} mm`],['Field of view',fv],['Aimed at',aim],['Focused at',`${c.focus.toFixed(0)} m`],['To the serve contact',`≈ ${dist.toFixed(1)} m`],['Picture','1280 × 960']]}
+  $('hallCamDl').innerHTML=rows.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('');
+  if(HV.view==='cam')hallView('cam',true)}
+function hallView(key,anim){HV.view=key;$('hallViews').querySelectorAll('button[data-v]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===key));
+  const mx=CW/2,my=CL/2,S=HV.sets[HV.set];let p,t,fov=40;
+  if(key==='orbit'){p=[mx+25,-23,21];t=[mx,my,1]}else if(key==='side'){p=[mx+40,my,4.5];t=[mx,my,4.5]}else if(key==='top'){p=[mx,my-0.01,56];t=[mx,my,0]}
+  else{const c=S.cams[HV.sel];p=c.c;t=c.c.map((v,k)=>v+c.d[k]*10);fov=c.vf}
+  const P1=V(p),T1=V(t);HV.walls.visible=key!=='cam';for(const s_ of Object.values(HV.sets))s_.cams.forEach((c,q)=>c.g.visible=!(key==='cam'&&s_===S&&q===HV.sel));hallVis();
+  if(!anim){HV.cam.position.copy(P1);HV.ctl.target.copy(T1);HV.cam.fov=fov;HV.cam.updateProjectionMatrix();HV.tw=null;return}
+  HV.tw={p0:HV.cam.position.clone(),t0:HV.ctl.target.clone(),f0:HV.cam.fov,p1:P1,t1:T1,f1:fov,s:performance.now()}}
+function hallZoom(f){const d=HV.cam.position.clone().sub(HV.ctl.target);const n=Math.max(2,Math.min(90,d.length()*f));HV.tw={p0:HV.cam.position.clone(),t0:HV.ctl.target.clone(),f0:HV.cam.fov,p1:HV.ctl.target.clone().add(d.setLength(n)),t1:HV.ctl.target.clone(),f1:HV.cam.fov,s:performance.now()}}
+function hallTick(now){if(!HV||!HV.vis)return;
+  if(HV.tw){const u=Math.min(1,(now-HV.tw.s)/700),e=u<.5?2*u*u:1-(-2*u+2)**2/2;HV.cam.position.lerpVectors(HV.tw.p0,HV.tw.p1,e);HV.ctl.target.lerpVectors(HV.tw.t0,HV.tw.t1,e);HV.cam.fov=HV.tw.f0+(HV.tw.f1-HV.tw.f0)*e;HV.cam.updateProjectionMatrix();if(u>=1)HV.tw=null}
+  HV.ctl.update();HV.r.render(HV.sc,HV.cam)}
+function lazyHall(){const io=new IntersectionObserver(es=>{const on=es[0].isIntersecting;if(on&&!HV)initHall();if(HV)HV.vis=on});io.observe($('hallCard'))}
+
+/* ---------- loop + boot ---------- */
+function tick(now){
+  if(playing){
+    const rate=+$('rate').value;fpos+=Math.min(0.1,(now-last)/1000)*30*rate;   // own smooth clock, sub-frame; the video only corrects drift
+    if(v91.readyState>=2&&!v91.paused){if(!v91.seeking){const vf=v91.currentTime*30-.5;if(Math.abs(vf-fpos)>1.5)fpos=vf}
+      const tgt=(fpos-LAG+.5)/30;if(tgt>0&&!v93.seeking&&Math.abs(v93.currentTime-tgt)>0.12)v93.currentTime=tgt+0.03*rate;
+      if(v93.paused&&tgt>0)v93.play().catch(()=>{})}
+    fpos=Math.max(0,Math.min(T-1,fpos));frame=Math.floor(fpos);
+    last=now;if(fpos>=T-1){if($('loop1').checked){frame=0;fpos=0;setPlay(true)}else setPlay(false)}$('scrub').value=frame;draw1(fpos);readout(frame)}
+  if(play2&&vis2){k+=Math.min(0.1,(now-(tick.l||now))/1000)*FPS*+$('rate2').value;if(k>kMax())k=-70;$('k').value=k;draw2()}
+  tick.l=now;
+  coTick(now);hallTick(now);ctl1.update();if(!playing&&draw1.J)drawSpeed1(draw1.t);r1.render(s1,cam1);ctl2.update();r2.render(s2,cam2);requestAnimationFrame(tick)}
+async function boot(){
+  const res=await fetch('data.json?v='+SPRV);const rd=res.body.getReader();let got=0,chunks=[];
+  for(;;){const {done,value}=await rd.read();if(done)break;chunks.push(value);got+=value.length;$('loading').textContent=`Loading reconstruction… ${(got/1e6).toFixed(1)} MB`}
+  D=JSON.parse(new TextDecoder().decode(await new Blob(chunks).arrayBuffer()));
+  try{D.spr=await fetch('spr/meta.json?v='+SPRV).then(r=>r.json());D.spr.k0=D.spr.k0;}catch(e){D.spr=null}
+  T=D.meta.T;LAG=D.meta.lag;FPS=D.meta.fps_true;body=f32(D.body);feet=D.feet?f32(D.feet):null;rk=f32(D.rk);ball=f32(D.ball);ballAll=ball;OTH=new Map((D.other||[]).map(r=>[r[0],r.slice(1).map(v=>v/1000)]));D_src=D.ballsrc;D_meta=D.meta;ballStroke=ball.slice();{const src=D.ballsrc||'';for(let i=0;i<src.length;i++)if(src[i]==='1')ballStroke.fill(NaN,i*3,i*3+3)}serves=D.strokes;
+  AK0=D.aligned.k0;AN=D.aligned.n;AST=D.aligned.step;
+  $('loading').remove();
+  const S9=serves.filter(s=>s.kind==='serve'),sp=S9.map(s=>s.speed_kmh),de=S9.filter(s=>s.side==='deuce'),ad=S9.filter(s=>s.side==='ad'),avg=(a,f)=>a.reduce((x,s)=>x+f(s),0)/a.length;
+    $('kpis').innerHTML=[[S9.length,`serves + ${serves.length-S9.length} groundstrokes`,'lead'],[`${Math.max(...sp).toFixed(0)}`,'km/h fastest serve'],['&lt;1 cm','bone-length jitter'],[`${(FPS*4).toFixed(0)} Hz`,`resampled from ${FPS.toFixed(1)} fps capture`]].map(([b,s,c])=>`<div class="kpi ${c||''}"><b>${b}</b><span>${s}</span></div>`).join('');
+  $('finding').textContent=`${S9.length} serves and ${serves.length-S9.length} groundstrokes, rebuilt in 3D from two courtside cameras`;
+  $('finding2').textContent='Body, racket and ball reconstructed from the cameras at each net post, to explore stroke by stroke.';
+  $('scrub').max=T-1;$('ticks').innerHTML=serves.map(s=>`<i style="left:calc(${(s.contact/(T-1)*100).toFixed(2)}% - 1px);${s.kind==='serve'?'':'background:var(--sky)'}"></i>`).join('');
+  buildXT();initViewer();initLab();initCoach();lazyHall();initCharts();loadSheets();filters();lFilters();new ResizeObserver(landDraw).observe($('landFig'));['lBounce','lHit','lFlight','lEll'].forEach(id=>$(id).onchange=landDraw);$('tExt').onchange=()=>{filters();draw1(frame);draw2()};
+  $('fwT').oninput=e=>{FW_MS=+e.target.value;footwork()};{let fwW=0;new ResizeObserver(()=>{const w=$('fwPlot').clientWidth;if(Math.abs(w-fwW)>2&&D&&D.footwork){fwW=w;footwork()}}).observe($('fwCard'))}
+  $('splits').querySelectorAll('button').forEach(b=>b.onclick=()=>{const v=b.dataset.v;state.splits.has(v)?state.splits.delete(v):state.splits.add(v);state.off.clear();filters();refresh()});segBind('alignPos','align',setAlignView);bindFade();
+  
+  ['tHead','tWr','tBall','tPast'].forEach(id=>$(id).onchange=()=>{draw2();draw1(frame)});$('tSess').onchange=setSess;$('tOver').onchange=drawAvg;$('tMask').onchange=drawAvg;$('tMarks').onchange=()=>draw1(frame);$('tOth').onchange=()=>draw1(frame);$('tSpd').onchange=()=>draw1(frame);$('tFrus').onchange=()=>{for(const sc of [s1,s2])if(sc&&sc.userData.cams){sc.userData.cams.getObjectByName('frus').visible=$('tFrus').checked}draw1(frame);if(typeof draw2==='function')draw2()};
+  $('k').oninput=e=>{k=+e.target.value;play2=false;$('play2').textContent='Play';draw2()};
+  $('toContact').onclick=()=>{k=0;$('k').value=0;play2=false;$('play2').textContent='Play';draw2()};
+  $('play2').onclick=()=>{play2=!play2;$('play2').textContent=play2?'Pause':'Play'};
+  $('play').onclick=()=>setPlay(!playing);
+  $('rate').onchange=()=>{v91.playbackRate=v93.playbackRate=+$('rate').value};
+  $('scrub').oninput=e=>{if(playing)setPlay(false);seek(+e.target.value)};
+  const jump=d=>{setPlay(false);const c=serves.map(s=>s.contact-50);const n=d>0?c.find(x=>x>frame+1):[...c].reverse().find(x=>x<frame-1);if(n!=null)seek(n)};
+  $('prevS').onclick=()=>jump(-1);$('nextS').onclick=()=>jump(1);
+  addEventListener('keydown',e=>{if(e.target.closest('input,select,textarea,button'))return;if(e.code==='Space'){e.preventDefault();setPlay(!playing)}
+    if(e.key==='ArrowRight'){setPlay(false);seek(frame+1)}if(e.key==='ArrowLeft'){setPlay(false);seek(frame-1)}});
+  seek(serves[1].contact-50);k=0;filters();refresh();setPlay(true);initWT();requestAnimationFrame(tick)}   // the replay starts playing at 4x
+boot().catch(e=>{const l=$('loading');if(l)l.textContent='Could not load data: '+e.message;console.error(e)});
+}
+</script>
+
+</body>
+</html>
