@@ -373,7 +373,7 @@ td small{color:var(--muted);font-size:11px}
         <div class="chips hall-chips dbg-only"><label><input type="checkbox" id="hBeams" checked> Beams</label><label><input type="checkbox" id="hCones" checked> View cones</label><label><input type="checkbox" id="hHits"> Ball contacts</label><label><input type="checkbox" id="hCov"> Coverage</label></div>
         <div class="hall-key" id="hallKey"><span>Seen by</span><span><i style="background:rgba(216,240,43,.2)"></i>1 camera</span><span><i style="background:rgba(216,240,43,.38)"></i>2</span><span><i style="background:rgba(216,240,43,.58)"></i>3 or more</span><span>(a point 1 m up; players hiding each other not counted)</span></div>
         <div class="hall-low"><div><h3>Hall</h3><dl class="hall-dl"><dt>Beam over the net</dt><dd>10 m</dd><dt>Beam at each end wall</dt><dd>4.6 m</dd><dt>Beyond each baseline</dt><dd>≈ 6.0 m</dd><dt>Court</dt><dd>23.77 × 10.97 m</dd><dt>End wall to end wall</dt><dd>≈ 35.77 m</dd></dl></div>
-<p class="small" style="margin:0">Heights are to the underside of the beams; each beam runs the length of the hall in two straight slopes that meet over the net. The hall's width and the beam spacing are drawn roughly, as in the planning tool: open sides, beams over the centre line, both sidelines and one court width further out. Ball contacts, when shown: lime, the ball at contact in all 13 strokes (9 serves, 4 groundstrokes), with one serve's body and racket for scale. Yellow outlines: where each camera's view meets the floor, the end walls and the roof.</p></div></div>
+<p class="small" style="margin:0">Heights are to the underside of the beams; each beam runs the length of the hall in two straight slopes that meet over the net. The hall's width is drawn roughly, as in the planning tool: open sides; only the outermost beams and the ridge are drawn. Ball contacts, when shown: lime, the ball at contact in all 13 strokes (9 serves, 4 groundstrokes), with one serve's body and racket for scale. Yellow outlines: where each camera's view meets the floor, the end walls and the roof.</p></div></div>
       <aside class="hall-side">
         <p class="hall-say" id="hallSay"></p>
         <div class="hall-cov" id="hallCov"></div>
@@ -1291,10 +1291,13 @@ function initHall(){
   for(const y of [y0,y1]){const w=new THREE.Mesh(new THREE.PlaneGeometry(x1-x0,HALL.endH),wm);w.rotation.x=Math.PI/2;w.position.set((x0+x1)/2,y,HALL.endH/2);walls.add(w);
     walls.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([V([x0,y,0]),V([x0,y,HALL.endH]),V([x1,y,HALL.endH]),V([x1,y,0])]),edge))}
   sc.add(walls);
-  // roof beams along the court's length, rising from the end walls to their peak over the net: over the centre line, both sidelines and one court width further out
+  // roof beams along the court's length, rising from the end walls to their peak over the net (the outermost pair, one court width outside the sidelines)
   // drawn flat: one unlit line per beam, end wall to end wall over the peak
   const beams=new THREE.Group(),bm=new THREE.LineBasicMaterial({color:0x838383,transparent:true,opacity:.45});
-  for(const q of [-3,-1,0,1,3]){const x=CW/2+q*CW/2;beams.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([V([x,y0,HALL.endH]),V([x,NETY,HALL.midH]),V([x,y1,HALL.endH])]),bm))}
+  // only the outermost two beams, plus one line along the ridge joining their peaks
+  const xo=[CW/2-3*CW/2,CW/2+3*CW/2];
+  for(const x of xo)beams.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([V([x,y0,HALL.endH]),V([x,NETY,HALL.midH]),V([x,y1,HALL.endH])]),bm));
+  beams.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([V([xo[0],NETY,HALL.midH]),V([xo[1],NETY,HALL.midH])]),bm));
   sc.add(beams);
   // both camera setups: body, stand or mount, view cone, label; and the floor shaded by how many cameras see it
   const SU=hallSetups(),sets={};
