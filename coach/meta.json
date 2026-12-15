@@ -72,7 +72,7 @@
     "head": 117.36,
     "height": 2.58,
     "toss": 0.82,
-    "knee": 75.8,
+    "knee": 75.9,
     "inside": 0.432,
     "drop": 0.532,
     "side": "ad",
@@ -126,7 +126,7 @@
     ],
     [
      "Trophy",
-     -12.75
+     -13.25
     ],
     [
      "Racket drop",
@@ -146,7 +146,7 @@
     "head": 113.76,
     "height": 2.58,
     "toss": 0.55,
-    "knee": 61.5,
+    "knee": 61.0,
     "inside": 0.331,
     "drop": 0.52,
     "side": "ad",
@@ -163,7 +163,7 @@
     ],
     [
      "Trophy",
-     -13.5
+     -13.25
     ],
     [
      "Racket drop",
@@ -183,7 +183,7 @@
     "head": 105.48,
     "height": 2.64,
     "toss": 0.48,
-    "knee": 62.3,
+    "knee": 62.4,
     "inside": 0.292,
     "drop": 0.477,
     "side": "deuce",
@@ -241,7 +241,7 @@
     ],
     [
      "Racket drop",
-     -5.25
+     -5.5
     ],
     [
      "Contact",
@@ -259,7 +259,7 @@
     "toss": 0.6,
     "knee": 59.9,
     "inside": 0.368,
-    "drop": 0.466,
+    "drop": 0.467,
     "side": "deuce",
     "land_foot": "L"
    }
@@ -296,7 +296,7 @@
     "toss": 0.69,
     "knee": 59.2,
     "inside": 0.318,
-    "drop": 0.503,
+    "drop": 0.504,
     "side": "deuce",
     "land_foot": "L"
    }
@@ -344,7 +344,7 @@
   "head": 107.08,
   "height": 2.528,
   "toss": 0.638,
-  "knee": 66.589,
+  "knee": 66.556,
   "inside": 0.409,
   "drop": 0.501
  }
