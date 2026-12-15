@@ -420,6 +420,8 @@ const EDGES=[[5,7],[7,9],[6,8],[8,10],[5,6],[5,11],[6,12],[11,12],[11,13],[13,15
    20-22 the same for the right foot. Drawn as an outline ankle - heel - little toe - big toe - ankle. */
 let feet=null;
 const jt=(get,a)=>get(a);
+// the racket is only drawn while the body is: count the body's own bones (joints 0-16) that can be drawn
+const bodyBones=J=>EDGES.reduce((n,[a,b])=>a<17&&b<17&&ok(J(a)||[NaN])&&ok(J(b)||[NaN])?n+1:n,0);
 const HIT=new Set([6,8,10]);
 const $=id=>document.getElementById(id);
 // yellow is reserved for the ball and orange for the racket; groups colour only the skeleton
@@ -586,7 +588,7 @@ function draw1(t){
   const J=j=>j<17?LPj(body,t,17,j):(feet?LPj(feet,t,6,j-17):[NaN,NaN,NaN]);
   const sa=skel1.geometry.attributes.position.array;EDGES.forEach(([a,b],e)=>{const p=jt(J,a),q=jt(J,b);if(ok(p)&&ok(q)){sa.set(p,e*6);sa.set(q,e*6+3)}else sa.fill(0,e*6,e*6+6)});skel1.geometry.attributes.position.needsUpdate=true;
   const pv=t>0?rkT(t-1):null,nv=t<T-1?rkT(t+1):null;
-  placeRacket(racket1,rkB(t),rkT(t),rkX(t),ok(pv)&&ok(nv)?[nv[0]-pv[0],nv[1]-pv[1],nv[2]-pv[2]]:null);
+  placeRacket(racket1,rkB(t),rkT(t),rkX(t),ok(pv)&&ok(nv)?[nv[0]-pv[0],nv[1]-pv[1],nv[2]-pv[2]]:null);if(!bodyBones(J))racket1.visible=false;
   setOp(skel1,opBody(t));setOp(racket1,opRk(t));setOp(ball1,opBall(t));
   const b=LP(ball,t,3,0),bx=XT&&XT[Math.round(t)]===1;ball1.visible=ok(b)&&!(bx&&!$('tExt').checked);ball1.material.wireframe=!!bx;if(ok(b))ball1.position.set(...b);drawLand1(t);
   const ob=$('tOth').checked&&$('tBall').checked?OTH.get(Math.round(t)):null;othMk.forEach((m,q)=>{const on=!!ob&&ob.length>=3*q+3;m.visible=on;if(on)m.position.set(ob[3*q],ob[3*q+1],ob[3*q+2])});drawOthTrail(t,$('tOth').checked&&$('tBall').checked);
@@ -686,7 +688,7 @@ function draw2(){const on=shown();
     const sa=L.skel.geometry.attributes.position.array;
     const JL=j=>j<17?at(L.body,51,j*3,k):(L.feet?at(L.feet,18,(j-17)*3,k):[NaN,NaN,NaN]);EDGES.forEach(([a,b],e)=>{const p=jt(JL,a),q=jt(JL,b);if(ok(p)&&ok(q)){sa.set(p,e*6);sa.set(q,e*6+3)}else sa.fill(0,e*6,e*6+6)});
     L.skel.geometry.attributes.position.needsUpdate=true;
-    placeRacket(L.racket,at(L.rack,6,0,k),at(L.rack,6,3,k),at(L.ex,3,0,k),null);
+    placeRacket(L.racket,at(L.rack,6,0,k),at(L.rack,6,3,k),at(L.ex,3,0,k),null);if(!bodyBones(JL))L.racket.visible=false;
     {const ts=serves[i].contact+k;setOp(L.skel,opBody(ts));setOp(L.racket,opRk(ts));setOp(L.ballMk,opBall(ts))}
     const b=at(L.ball,3,0,k),bx=isExtK(serves[i],k);L.ballMk.visible=ok(b)&&(!bx||$('tExt').checked);L.ballMk.material.wireframe=bx;if(ok(b))L.ballMk.position.set(...b);
     if(L.landMk)L.landMk.visible=$('tExt').checked&&$('tBall').checked&&k>=serves[i].land_rel});
@@ -1228,7 +1230,7 @@ function coDraw(kk){const L=CO.L;if(!L)return;
   const J=j=>j<17?at(L.body,51,j*3,kk):(L.feet?at(L.feet,18,(j-17)*3,kk):null);
   const sa=CO.skel.geometry.attributes.position.array;EDGES.forEach(([a,b],e)=>{const p=J(a),q=J(b);if(p&&q&&ok(p)&&ok(q)){sa.set(p,e*6);sa.set(q,e*6+3)}else sa.fill(0,e*6,e*6+6)});CO.skel.geometry.attributes.position.needsUpdate=true;
   const bu=at(L.rack,6,0,kk),tp=at(L.rack,6,3,kk),ex=at(L.ex,3,0,kk),pv=at(L.rack,6,3,kk-1),nv=at(L.rack,6,3,kk+1);
-  placeRacket(CO.racket,bu,tp,ex,ok(pv)&&ok(nv)?nv.map((v,i)=>v-pv[i]):null);
+  placeRacket(CO.racket,bu,tp,ex,ok(pv)&&ok(nv)?nv.map((v,i)=>v-pv[i]):null);if(!bodyBones(J))CO.racket.visible=false;
   const sv=serves[L.i],ext=isExtK(sv,kk),b=sv.land_rel!=null&&kk>sv.land_rel+0.5?null:at(L.ball,3,0,kk);CO.ballM.visible=!!b&&ok(b);if(CO.ballM.visible)CO.ballM.position.set(...b);
   {const ts=sv.contact+kk;setOp(CO.skel,opBody(ts));setOp(CO.racket,opRk(ts));setOp(CO.ballM,confOn()?opBall(ts):ext?.55:1)}CO.landM.visible=!!sv.land&&sv.land_rel!=null&&kk>=sv.land_rel-0.25;
   CO.paths.forEach(p=>p.material.uniforms.uk.value=kk);
