@@ -734,7 +734,7 @@ function overlay(ctx,sc,i,cam,kk,col){const L=layers.find(l=>l.i===i);if(!L)retu
     ctx.strokeStyle=$('tMask').checked?'#ffffff':'#ff9440';ctx.beginPath();const a=pt(bu),b=pt(c0.map((v,q)=>v-ey[q]*HA));if(a&&b){ctx.moveTo(...a);ctx.lineTo(...b)}
     for(let s2=0;s2<=32;s2++){const th=s2/32*Math.PI*2,p=pt(c0.map((v,q)=>v+Math.cos(th)*HB*ex[q]+Math.sin(th)*HA*ey[q]));if(p)s2?ctx.lineTo(...p):ctx.moveTo(...p)}ctx.stroke()}
   const bx=isExtK(serves[i],rel),bl=(!bx||$('tExt').checked)&&pt(at(L.ball,3,0,rel));if(bl){ctx.beginPath();ctx.arc(bl[0],bl[1],2.5,0,7);if(bx){ctx.strokeStyle='#d8f02b';ctx.lineWidth=1.2;ctx.stroke()}else{ctx.fillStyle='#d8f02b';ctx.fill()}}ctx.globalAlpha=1}
-const SPRV=18;  // bump when the sprite sheets are rebuilt, so cached old sheets are not reused
+const SPRV=19;  // bump when the sprite sheets are rebuilt, so cached old sheets are not reused
 function loadSheets(){serves.forEach((s,i)=>{for(const cam of ['91','93']){const im=new Image();im.onload=()=>drawAvg();im.src=`spr/s${i+1}_c${cam}.jpg?v=${SPRV}`;sheets[`${i+1}_${cam}`]=im;const mm=new Image();mm.onload=()=>{if($('tMask').checked)drawAvg()};mm.src=`spr/m${i+1}_c${cam}.png?v=${SPRV}`;msheets[`${i+1}_${cam}`]=mm}})}
 
 /* ---------- time course small multiples ---------- */
